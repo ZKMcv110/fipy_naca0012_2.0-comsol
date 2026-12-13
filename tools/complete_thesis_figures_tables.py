@@ -7,17 +7,42 @@ import re
 import shutil
 from pathlib import Path
 
-import matplotlib.pyplot as plt
+if __package__:
+    from .thesis_paths import print_path_check, thesis_workdir, wants_path_check
+else:
+    from thesis_paths import print_path_check, thesis_workdir, wants_path_check
 
 
-ROOT = Path(r"F:\pyProject\fipy_naca0012_2.0")
-THESIS = Path(r"D:\Desktop\大论文初稿\完整论文初稿.md")
-OUT = Path(r"D:\Desktop\大论文初稿\论文图表补全")
+ROOT = Path(__file__).resolve().parents[1]
+WORKDIR = thesis_workdir(ROOT)
+THESIS = WORKDIR / "完整论文初稿.md"
+OUT = WORKDIR / "论文图表补全"
 FIG_DIR = OUT / "figures"
 TAB_DIR = OUT / "tables"
 SRC_DIR = OUT / "source_index"
-SCR_DIR = OUT / "scripts"
 REP_DIR = OUT / "reports"
+REQUIRED_INPUTS = {
+    "thesis": THESIS,
+    "metrics": ROOT / "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/metrics.json",
+    "kfold": ROOT / "七参数_MLP_CNN流场重建/results/pvt_unet_kfold_3_e20/kfold_summary.json",
+    "ablation": ROOT / "七参数_MLP_CNN流场重建/results/pvt_ablation/ablation_summary.json",
+    "best": ROOT / "七参数_MLP_CNN流场重建/optimization_results/mlp_cnn_de_multiloss_e10/best_params.json",
+    "validation": ROOT / "七参数_MLP_CNN流场重建/validation_results/mlp_cnn_de_multiloss_e10/final_validation_report.json",
+    "sensitivity": ROOT / "七参数_MLP_CNN流场重建/analysis_results/sensitivity/sensitivity_summary.json",
+    "grid_rows": ROOT / "七参数_MLP_CNN流场重建/analysis_results/grid_independence/grid_independence_summary.csv",
+    "summary_3d": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/results/seven_param_3d_summary.csv",
+    "baseline_3d": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_baseline_reference/chip_baseline_reference_realistic_build_notes.json",
+    "optimized_3d": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/chip_mlp_cnn_de_multiloss_e10_realistic_build_notes.json",
+    "train_history": ROOT / "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/train_history.csv",
+    "de_history": ROOT / "七参数_MLP_CNN流场重建/optimization_results/mlp_cnn_de_multiloss_e10/de_history.csv",
+}
+
+
+if __name__ == "__main__" and wants_path_check("根据本地证据补全论文图表"):
+    raise SystemExit(print_path_check(WORKDIR, OUT, REQUIRED_INPUTS))
+
+
+import matplotlib.pyplot as plt
 
 
 plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "SimHei", "Arial Unicode MS", "DejaVu Sans"]
@@ -159,25 +184,25 @@ def extract_items(text: str) -> list[dict[str, str]]:
 
 
 def main() -> None:
-    for d in (FIG_DIR, TAB_DIR, SRC_DIR, SCR_DIR, REP_DIR):
+    for d in (FIG_DIR, TAB_DIR, SRC_DIR, REP_DIR):
         d.mkdir(parents=True, exist_ok=True)
 
     thesis_hash = sha256(THESIS)
     text = THESIS.read_text(encoding="utf-8")
     items = extract_items(text)
 
-    metrics = read_json(ROOT / "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/metrics.json")
-    kfold = read_json(ROOT / "七参数_MLP_CNN流场重建/results/pvt_unet_kfold_3_e20/kfold_summary.json")
-    ablation = read_json(ROOT / "七参数_MLP_CNN流场重建/results/pvt_ablation/ablation_summary.json")
-    best = read_json(ROOT / "七参数_MLP_CNN流场重建/optimization_results/mlp_cnn_de_multiloss_e10/best_params.json")
-    validation = read_json(ROOT / "七参数_MLP_CNN流场重建/validation_results/mlp_cnn_de_multiloss_e10/final_validation_report.json")
-    sensitivity = read_json(ROOT / "七参数_MLP_CNN流场重建/analysis_results/sensitivity/sensitivity_summary.json")
-    grid_rows = read_csv(ROOT / "七参数_MLP_CNN流场重建/analysis_results/grid_independence/grid_independence_summary.csv")
-    summary_3d = read_csv(ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/results/seven_param_3d_summary.csv")
-    baseline_3d = read_json(ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_baseline_reference/chip_baseline_reference_realistic_build_notes.json")["params"]
-    optimized_3d = read_json(ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/chip_mlp_cnn_de_multiloss_e10_realistic_build_notes.json")["params"]
-    train_history = read_csv(ROOT / "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/train_history.csv")
-    de_history = read_csv(ROOT / "七参数_MLP_CNN流场重建/optimization_results/mlp_cnn_de_multiloss_e10/de_history.csv")
+    metrics = read_json(REQUIRED_INPUTS["metrics"])
+    kfold = read_json(REQUIRED_INPUTS["kfold"])
+    ablation = read_json(REQUIRED_INPUTS["ablation"])
+    best = read_json(REQUIRED_INPUTS["best"])
+    validation = read_json(REQUIRED_INPUTS["validation"])
+    sensitivity = read_json(REQUIRED_INPUTS["sensitivity"])
+    grid_rows = read_csv(REQUIRED_INPUTS["grid_rows"])
+    summary_3d = read_csv(REQUIRED_INPUTS["summary_3d"])
+    baseline_3d = read_json(REQUIRED_INPUTS["baseline_3d"])["params"]
+    optimized_3d = read_json(REQUIRED_INPUTS["optimized_3d"])["params"]
+    train_history = read_csv(REQUIRED_INPUTS["train_history"])
+    de_history = read_csv(REQUIRED_INPUTS["de_history"])
 
     generated_training = save_line_plot(
         train_history,
@@ -261,7 +286,7 @@ def main() -> None:
             ["压降", "$\\Delta p$", "入口与出口平均压力差", "解释阻力来源"],
             ["温升/温度场", "$T$", "反映热量在流固区域内的分布", "用于流热场重建与云图对比"],
         ],
-        "D:/Desktop/大论文初稿/完整论文初稿.md 第2章方法定义",
+        f"{THESIS} 第2章方法定义",
     )
     table_defs["表2-2"] = (
         ["模块", "输入变量", "输出变量", "作用"],
@@ -271,7 +296,7 @@ def main() -> None:
             ["性能预测头", "共享特征", "Nu、f", "输出标量性能指标"],
             ["后处理计算", "Nu、f 与基准量", "$\\eta$", "形成优化目标"],
         ],
-        "D:/Desktop/大论文初稿/完整论文初稿.md 第2章与七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/metrics.json",
+        f"{THESIS} 第2章与七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/metrics.json",
     )
     table_defs["表2-3"] = (
         ["损失项", "约束对象", "物理/数值意义", "当前设置"],
@@ -311,7 +336,7 @@ def main() -> None:
             ["热源条件", "体积热源", "$q_v$", "$5\\times10^7$", "W/m^3", "芯片发热等效热源"],
             ["壁面条件", "固壁", "—", "no slip", "—", "流固界面无滑移"],
         ],
-        "D:/Desktop/大论文初稿/完整论文初稿.md 与现有二维模型设置",
+        f"{THESIS} 与现有二维模型设置",
     )
     table_defs["表3-2"] = (
         ["维度", "工况", "网格", "网格数", "Nu", "f", "Tavg/K", "Tmax/K", "压降/Pa", "状态"],
@@ -411,7 +436,7 @@ def main() -> None:
             ["热源条件", "芯片热功率", "$Q$", "1.0", "W", "芯片底部施加总热功率"],
             ["外壁条件", "绝热壁", "—", "adiabatic", "—", "除入口、出口和流固界面外为空气域壁面"],
         ],
-        "D:/Desktop/大论文初稿/完整论文初稿.md",
+        f"{THESIS}",
     )
     table_defs["表5-3"] = (
         ["维度", "工况", "网格", "Tavg/K", "Tmax/K", "压降/Pa", "热阻/K/W", "状态"],
@@ -450,7 +475,7 @@ def main() -> None:
         extracted = extract_markdown_table(text, item["编号"])
         if extracted:
             headers, rows = extracted
-            table_defs[item["编号"]] = (headers, rows, "D:/Desktop/大论文初稿/完整论文初稿.md")
+            table_defs[item["编号"]] = (headers, rows, f"{THESIS}")
 
     table_outputs: dict[str, str] = {}
     for table_id, (headers, rows, source) in table_defs.items():
@@ -512,7 +537,10 @@ def main() -> None:
     write_csv(REP_DIR / "未完成原因表.csv", unfinished_rows, un_headers)
     (REP_DIR / "未完成原因表.md").write_text("# 未完成原因表\n\n" + md_table(un_headers, [[r[h] for h in un_headers] for r in unfinished_rows]), encoding="utf-8")
 
+    # 保留生成代码的来源指纹，不覆盖历史交付中的脚本。
+    source_files = (Path(__file__).resolve(), ROOT / "tools/thesis_paths.py")
     source_index = {
+        "generator_sources": {path.relative_to(ROOT).as_posix(): sha256(path) for path in source_files},
         "thesis": str(THESIS),
         "thesis_sha256_before": thesis_hash,
         "metrics": str(ROOT / "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/metrics.json"),
@@ -523,7 +551,6 @@ def main() -> None:
         "3d_summary": str(ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/results/seven_param_3d_summary.csv"),
     }
     (SRC_DIR / "source_index.json").write_text(json.dumps(source_index, ensure_ascii=False, indent=2), encoding="utf-8")
-    shutil.copy2(Path(__file__), SCR_DIR / Path(__file__).name)
 
     out_summary = {
         "thesis_sha256_before": thesis_hash,

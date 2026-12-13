@@ -13,20 +13,33 @@ from datetime import datetime
 from pathlib import Path
 from types import ModuleType
 
-import matplotlib.pyplot as plt
-import numpy as np
-import torch
-from torch.utils.data import DataLoader
+if __package__:
+    from .thesis_paths import print_path_check, thesis_workdir, wants_path_check
+else:
+    from thesis_paths import print_path_check, thesis_workdir, wants_path_check
 
 
 ROOT = Path(__file__).resolve().parents[1]
-DESKTOP_ROOT = Path("D:/Desktop/大论文初稿")
+DESKTOP_ROOT = thesis_workdir(ROOT)
 MODEL_ROOT = ROOT / "七参数_MLP_CNN流场重建"
 RESULT_DIR = MODEL_ROOT / "results/unet_pUt_320x96_full_e50"
 DATASET = MODEL_ROOT / "data/field_reconstruction_dataset_320x96_full_pUt.npz"
 FIELD_DIR = ROOT / "七参数_PDE_PINN尝试/field_data_320x96"
 TRAIN_SCRIPT = MODEL_ROOT / "08_UNet高精度流场重建训练.py"
 SOURCE_FIGURES = DESKTOP_ROOT / "论文图表补全/figures"
+
+
+if __name__ == "__main__" and wants_path_check("导出论文图表与相关数据"):
+    raise SystemExit(print_path_check(DESKTOP_ROOT, DESKTOP_ROOT / "论文图片与数据交付_20260710", {
+        "figures": SOURCE_FIGURES, "dataset": DATASET, "field_dir": FIELD_DIR, "training_script": TRAIN_SCRIPT,
+        "checkpoint": RESULT_DIR / "best_model.pth", "normalization": RESULT_DIR / "normalization_stats.npz",
+    }))
+
+
+import matplotlib.pyplot as plt
+import numpy as np
+import torch
+from torch.utils.data import DataLoader
 
 
 def unique_output_dir() -> Path:
