@@ -12,6 +12,8 @@
 [七参数 PDE/PINN 目录](七参数_PDE_PINN尝试/) 保留部分 p/U/T 场数据及探索记录，不是论文的默认训练入口。旧六参数脚本和归档结果仅用于追溯。目录迁移参考 [目录说明](docs/91-目录说明.md) 和 [迁移清单](docs/94-目录迁移清单.md)。
 
 
+已公开的 COMSOL 对比示例与合成脚本，见 [论文图表交付](大论文初稿/论文图表交付/)。
+
 ## 工具入口与快速检查
 
 在项目根目录运行 `python -X utf8 -B tools/project_toolbox.py` 列出论文、模型和历史工具。加 `--check` 只查入口文件，加 `--group paper`、`--group model` 或 `--group legacy` 筛选。用 `python -X utf8 -B tools/check_core_artifacts.py` 核对关键模型、结果和证据位置，不启动 COMSOL。
