@@ -1,160 +1,30 @@
-# NACA 翼型管阵列流热仿真与代理建模项目
+# NACA 翼型柱阵列流热仿真与代理建模
 
-> 新入口：先看 [docs/10-项目说明书.md](docs/10-项目说明书.md)。这份文档把当前主线、旧流程、三维模型、论文图片、Git 大文件规则整理在一起，避免从零翻目录。
+当前论文主线：七参数二维 CFD → MLP-CNN 流热场重建和差分进化 → CFD 复算 → 三维代表性验证。接手时先查现有证据，再决定是否重跑。
 
-> 当前目录状态：七参数论文主线保留在 `七参数_MLP_CNN流场重建/`；旧六参数模型结果已移至 `归档/旧六参数模型结果/`；旧论文材料已移至 `归档/旧论文材料/`；旧图件已移至 `归档/旧论文图件/`；历史答辩输出已移至 `归档/历史答辩材料/`；外部 skill 包集中在 `skills/`。
-
-本项目用于翼型柱阵列散热器流动换热数值模拟、二维 CFD 数据集构建、七参数 MLP-CNN / Conditional U-Net 流热场重建代理模型训练，以及二维优化结果向三维芯片级散热器模型的迁移验证。
-
-当前论文主线已经从旧六参数 CNN/几何掩码流程转为七参数 PVT 流热场重建流程。旧 FiPy、旧六参数 CNN 和旧答辩材料保留作追溯，不作为当前论文默认运行入口。
-
-## 当前主流程
-
-1. 七参数参数化建模。
-2. 二维 COMSOL 流热耦合仿真。
-3. 导出 p/U/T 高分辨率 PVT 数值场数据集。
-4. 建立 MLP-CNN / Conditional U-Net 流热场重建代理模型。
-5. 输出 p/U/T 场、Nu、f，并计算 eta。
-6. 采用差分进化 DE 搜索 eta 最大的结构。
-7. 对最优结构进行二维 CFD 复算验证。
-8. 将二维优化结构迁移到三维芯片级散热器中验证。
-9. 将可信数据、图件、证据链、论文正文和答辩 PPT 整理到 `大论文初稿/`。
-
-## 关键入口
-
-`docs/` 下的文档**文件名前缀就是阅读顺序**，直接 `ls docs/` 即可，不用记任何东西：
-
-| 前缀 | 文档 | 什么时候读 |
+| 要做什么 | 去哪里 | 注意 |
 |---|---|---|
-| `10` | [项目说明书](docs/10-项目说明书.md) | 长期没碰项目，要恢复全局 |
-| `20` `21` | [环境复现说明](docs/20-环境复现说明.md) · [运行入口说明](docs/21-运行入口说明.md) | 要跑代码 |
-| `30` `31` | [参数定义规范](docs/30-参数定义规范.md) · [数据说明](docs/31-数据说明.md) | 写方法章节、核对符号 |
-| `40` `41` | [论文证据链](docs/40-论文证据链.md) · [指标台账](docs/41-指标台账.md) | 写论文、填数字 |
-| `50` | [决策记录](docs/50-决策记录.md) | 答辩问答、方法选型论证 |
-| `90`+ | [AI协作上下文](docs/90-AI协作上下文.md) · [目录说明](docs/91-目录说明.md) · [目录当前审查](docs/92-目录当前审查.md) · [目录整理方案](docs/93-目录整理方案.md) · [目录迁移清单](docs/94-目录迁移清单.md) | 交给 AI 接手 / 整理目录 |
+| 二维 COMSOL | [七参数几何掩码与求解目录](七参数_几何掩码代理优化/) · [运行说明](docs/21-运行入口说明.md) | 此目录保留二维求解入口和历史代理；旧六参数样本不是当前训练集。 |
+| 七参数 MLP-CNN | [流热场重建主目录](七参数_MLP_CNN流场重建/) · [环境复现](docs/20-环境复现说明.md) | 这里是当前模型主线。历史 50 轮主模型、消融、修正重算是不同批次。 |
+| 三维 COMSOL | [三维模型目录](comsol_3d_airfoil_radiator/) · [运行说明](docs/21-运行入口说明.md) | 三维是代表性迁移核验，不是全局优化。 |
+| 填论文表和图 | [论文证据说明](docs/40-论文证据链.md) | 先按图表用途和工况找数据，不按文件名或其他稿的表号猜。 |
 
-参数定义规范是论文符号表的唯一真源；决策记录是"为什么这么做"的唯一真源。旧六参数实验流程文档已归档到 `归档/旧论文材料/`，旧论文图件生成脚本已归档到 `归档/旧论文图件/`。
+[七参数 PDE/PINN 目录](七参数_PDE_PINN尝试/) 保留部分 p/U/T 场数据及探索记录，不是论文的默认训练入口。旧六参数脚本和归档结果仅用于追溯。目录迁移参考 [目录说明](docs/91-目录说明.md) 和 [迁移清单](docs/94-目录迁移清单.md)。
 
-## 核心目录
 
-```text
-fipy_naca0012_2.0/
-├─ 七参数_MLP_CNN流场重建/
-├─ 七参数_几何掩码代理优化/
-├─ 七参数_PDE_PINN尝试/
-├─ comsol_3d_airfoil_radiator/
-├─ 大论文初稿/
-├─ docs/
-├─ tests/
-├─ 工具脚本/
-├─ 旧六参数流程/
-├─ consol_cfddata/
-├─ 参考文献资料/
-├─ 第三方工具/
-└─ 归档/
-```
+## 工具入口与快速检查
 
-当前不要移动或删除：
+在项目根目录运行 `python -X utf8 -B tools/project_toolbox.py` 列出论文、模型和历史工具。加 `--check` 只查入口文件，加 `--group paper`、`--group model` 或 `--group legacy` 筛选。用 `python -X utf8 -B tools/check_core_artifacts.py` 核对关键模型、结果和证据位置，不启动 COMSOL。
 
-- `七参数_MLP_CNN流场重建/`
-- `七参数_几何掩码代理优化/`
-- `七参数_PDE_PINN尝试/`
-- `comsol_3d_airfoil_radiator/`
-- `大论文初稿/`
-- `consol_cfddata/`
 
-旧六参数模型结果、旧论文材料和历史答辩输出可以按 `docs/94-目录迁移清单.md` 逐项归档。
 
-## 二维 COMSOL 数据
+### 长期维护：改路径前后都检查
 
-以下为旧六参数二维流程入口，保留作历史追溯；当前七参数论文主线以 `七参数_MLP_CNN流场重建/` 和 `七参数_几何掩码代理优化/` 下的结果为准。
+运行 `python -X utf8 -B tools/project_healthcheck.py`，一次核对文档链接、工具入口和关键产物。只有代码、尚未拷贝原始数据的新电脑可加 `--source-only`。检查不联网、不读模型内容、不启动求解。
 
-单工况：
+### 保护项目
 
-```powershell
-python 工具脚本/comsol单次执行脚本.py --Ta 0 --Twa 0.4 --Tb 0.12 --Ts 1.1 --Tt 0.85 --Tad 0 --outdir consol_cfddata/case_test_cfd_solution
-```
-
-批量工况：
-
-```powershell
-python 工具脚本/consol500组参数.py --num-samples 500
-```
-
-当前二维数据集状态：
-
-- 样本数：500
-- 标签文件：`consol_cfddata/labels.csv`
-- 工况目录：`consol_cfddata/case_{编号}_cfd_solution/`
-- 每个正式工况包含：`model.mph`、`result.json`、`velocity_magnitude.png`、`pressure.png`、`temperature.png`
-
-## 神经网络模型
-
-当前神经网络脚本集中在 `旧六参数流程/模型脚本/`。
-
-```powershell
-python 旧六参数流程/模型脚本/MLP基线_训练.py
-python 旧六参数流程/模型脚本/多模态特征融合_训练.py
-python 旧六参数流程/模型脚本/CNN_CBAM_训练.py
-python 旧六参数流程/模型脚本/物理信息CNN_训练.py
-```
-
-预测示例：
-
-```powershell
-python 旧六参数流程/模型脚本/CNN_CBAM_预测.py --case-id 1
-python 旧六参数流程/模型脚本/物理信息CNN_预测.py --case-id 1
-```
-
-当前主要结果文件：
-
-- `归档/旧六参数模型结果/ai_cnn_model_results/mlp_baseline_metrics.json`
-- `归档/旧六参数模型结果/ai_cnn_model_results/multimodal_feature_metrics.json`
-- `归档/旧六参数模型结果/cnn_big_results/cnn_big_metrics.json`
-- `归档/旧六参数模型结果/cnn_cbam_gap_results/cnn_cbam_gap_metrics.json`
-- `归档/旧六参数模型结果/pi_cnn_nuf_results/pi_cnn_nuf_metrics.json`
-- `归档/旧六参数模型结果/ai_cnn_model_results/feature_fusion_kfold_5/feature_fusion_kfold_summary.json`
-
-## 三维 COMSOL 模型
-
-三维脚本集中在 `comsol_3d_airfoil_radiator/`。
-
-主建模脚本：
-
-```powershell
-python comsol_3d_airfoil_radiator/build_airfoil_pillar_heat_sink.py --all --mesh-hauto 4 --solve
-```
-
-后处理：
-
-```powershell
-python comsol_3d_airfoil_radiator/05_结果后处理.py
-python comsol_3d_airfoil_radiator/10_绘制结果汇总.py
-```
-
-当前三维结果：
-
-- `comsol_3d_airfoil_radiator/generated_pillar_heat_sink/results/pillar_heat_sink_summary.csv`
-- `comsol_3d_airfoil_radiator/generated_pillar_heat_sink/results/pillar_heat_sink_summary.json`
-
-注意：当前三维结果显示优化结构优势不明显，论文中不能写成“已验证三维显著最优”。
-
-## 不能随意删除的内容
-
-- `consol_cfddata/`
-- `归档/旧六参数模型结果/ai_cnn_model_results/`
-- `归档/旧六参数模型结果/cnn_big_results/`
-- `归档/旧六参数模型结果/cnn_cbam_gap_results/`
-- `归档/旧六参数模型结果/pi_cnn_nuf_results/`
-- `comsol_3d_airfoil_radiator/generated_pillar_heat_sink/`
-- `大论文初稿/`
-- 任何仍需要复现的 `.mph`、`.json`、`.csv`、`.pth`
-
-## Git 管理原则
-
-- 大型 CFD 数据、`.mph`、训练权重、论文中间文件默认不提交。
-- 可提交脚本、轻量说明文档、指标 JSON/CSV、必要的图表脚本。
-- 当前 Git 状态中旧根目录神经网络脚本显示删除，新脚本集中在 `旧六参数流程/模型脚本/`。提交前需要确认这是正式迁移。
+不移动原始 CFD 数据、`.mph`、权重、环境、证据目录或 Word。新补算用独立输出目录，记录参数、网格、实际流量和数据来源。Git 不新增大型模型、仿真原始结果、环境或凭证，已有结果以证据索引定位。
 
 ## 许可证
 

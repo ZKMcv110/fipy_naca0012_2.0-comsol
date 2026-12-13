@@ -32,23 +32,39 @@ def project_path(relative_path: str) -> Path:
 def build_artifacts() -> list[Artifact]:
     return [
         Artifact(
-            "二维当前主线",
+            "当前证据", "2D baseline grid",
+            project_path("outputs/论文证据链_20261208/二维_P2温度二阶粗档_20261210/validated_coarse_result.json"),
+        ),
+        Artifact(
+            "当前证据", "2D equal-flow candidate",
+            project_path("outputs/论文证据链_20261208/二维_候选等流量高阶复核_20261210/candidate_equal_flow_assessment.json"),
+        ),
+        Artifact(
+            "当前证据", "Five-seed benchmark manifest",
+            project_path("outputs/论文证据链_20261208/低维实验/正式对比/manifest.json"),
+        ),
+        Artifact(
+            "当前证据", "3D paired runs",
+            project_path("comsol_3d_airfoil_radiator/generated_hybrid_hotspot_air_heat_sink"),
+        ),
+        Artifact(
+            "二维历史版本",
             "eta 归一化基准数据",
             project_path("七参数_MLP_CNN流场重建/data/dataset_summary.json"),
             "包含 Nu0=30.366123 和 f0=0.092996",
         ),
         Artifact(
-            "二维当前主线",
+            "二维历史版本",
             "DE 最优参数",
             project_path("七参数_MLP_CNN流场重建/optimization_results/mlp_cnn_de_multiloss_e10/best_params.json"),
         ),
         Artifact(
-            "二维当前主线",
+            "二维历史版本",
             "最优结构 COMSOL 复算模型",
             project_path("七参数_MLP_CNN流场重建/validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/model.mph"),
         ),
         Artifact(
-            "二维当前主线",
+            "二维历史版本",
             "最优结构复算报告",
             project_path("七参数_MLP_CNN流场重建/validation_results/mlp_cnn_de_multiloss_e10/final_validation_report.json"),
         ),
@@ -64,27 +80,27 @@ def build_artifacts() -> list[Artifact]:
             project_path("七参数_MLP_CNN流场重建/analysis_results/grid_independence/grid_independence_summary.csv"),
         ),
         Artifact(
-            "三维当前主线",
+            "三维历史版本",
             "芯片级三维基准模型",
             project_path("comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_baseline_reference/chip_baseline_reference_realistic_heat_sink.mph"),
         ),
         Artifact(
-            "三维当前主线",
+            "三维历史版本",
             "芯片级三维最优模型",
             project_path("comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/chip_mlp_cnn_de_multiloss_e10_realistic_heat_sink.mph"),
         ),
         Artifact(
-            "三维当前主线",
+            "三维历史版本",
             "三维基准/最优指标汇总",
             project_path("comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/results/seven_param_3d_summary.csv"),
         ),
         Artifact(
-            "三维当前主线",
+            "三维历史版本",
             "三维最优原生色标导图目录",
             project_path("comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_native_legend_white_20260710"),
         ),
         Artifact(
-            "三维当前主线",
+            "三维历史版本",
             "三维基准/最优统一色标对比图目录",
             project_path("comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_comparison"),
         ),
