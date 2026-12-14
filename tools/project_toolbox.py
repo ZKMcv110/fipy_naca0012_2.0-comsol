@@ -28,7 +28,15 @@ GROUPS = {
             "detailed_mph_analysis.py", "export_mph_to_java.bat", "extract_mph_xml.py",
             "extract_mph_zip.py", "quick_extract.py",
         )
-    ] + [("工具脚本/remove_empty_folders.ps1", "会删除目录，非日常入口", "")],
+    ] + [
+        ("工具脚本/remove_empty_folders.ps1", "会删除目录，非日常入口", ""),
+        ("旧六参数流程/模型脚本/CNN_CBAM_GAP_模型定义.py", "旧六参数 CNN 模型定义", ""),
+        ("旧六参数流程/模型脚本/CNN_CBAM_训练.py", "旧六参数 CNN 训练，会写结果", ""),
+        ("旧六参数流程/模型脚本/CNN_CBAM_预测.py", "旧六参数 CNN 预测，需要历史权重", "--case-id 算例编号"),
+        ("cnnstep1.py", "兼容旧模型导入", ""),
+        ("cnnstep2.py", "兼容旧训练命令，会写结果", ""),
+        ("cnnstep3.py", "兼容旧预测命令，需要历史权重", "--case-id 算例编号"),
+    ],
 }
 
 
