@@ -4,6 +4,7 @@ import contextlib
 import io
 import json
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -56,6 +57,70 @@ class ThesisPathsTest(unittest.TestCase):
         self.assertIn("de_history", payload["inputs"])
         self.assertIn("summary_3d", payload["inputs"])
         self.assertFalse(Path(payload["output"]).exists())
+
+    def test_export_checks_static_files_before_creating_output(self):
+        original_tools = Path(__file__).resolve().parents[1] / "tools"
+        project = self.root / "fixture-repo"
+        tool_dir = project / "tools"
+        tool_dir.mkdir(parents=True)
+        script = tool_dir / "export_thesis_figure_package.py"
+        for name in (script.name, "thesis_paths.py"):
+            shutil.copyfile(original_tools / name, tool_dir / name)
+        workdir = self.root / "workdir"
+        workdir.mkdir()
+
+        def run(*args):
+            return subprocess.run(
+                [sys.executable, "-X", "utf8", "-B", str(script), *args],
+                cwd=self.root, env=dict(os.environ, THESIS_WORKDIR=str(workdir)),
+                text=True, capture_output=True, encoding="utf-8", timeout=15,
+            )
+
+        initial = run("--check-paths")
+        self.assertEqual(initial.returncode, 1, initial.stderr)
+        report = json.loads(initial.stdout)
+        inputs = report["inputs"]
+        output = Path(report["output"])
+        self.assertFalse(output.exists())
+
+        missing_png = "图1-2_技术路线图.png"
+        covered = (missing_png, "train_history", "de_history", "sensitivity_global",
+                   "sensitivity_local", "grid_independence_summary.md",
+                   "3d_baseline_temperature", "3d_optimized_pressure")
+        for key in covered:
+            self.assertIn(key, inputs)
+        self.assertEqual(Path(inputs[missing_png]["path"]).parent, workdir / "论文图表补全" / "figures")
+
+        for name, row in inputs.items():
+            path = Path(row["path"])
+            path.parent.mkdir(parents=True, exist_ok=True)
+            if name == "field_dir":
+                path.mkdir()
+            elif name != missing_png:
+                path.touch()
+
+        def assert_blocked(key):
+            for args in (("--check-paths",), ()):
+                with self.subTest(key=key, args=args):
+                    result = run(*args)
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                    payload = json.loads(result.stdout)
+                    self.assertFalse(payload["ok"])
+                    self.assertEqual([name for name, row in payload["inputs"].items() if not row["exists"]], [key])
+                    self.assertFalse(output.exists())
+
+        assert_blocked(missing_png)
+        Path(inputs[missing_png]["path"]).touch()
+        de = Path(inputs["de_history"]["path"])
+        de.unlink()
+        de.mkdir()  # A directory at the right name is not an input file.
+        assert_blocked("de_history")
+        de.rmdir()
+        de.touch()
+        valid = run("--check-paths")
+        self.assertEqual(valid.returncode, 0, valid.stderr)
+        self.assertTrue(json.loads(valid.stdout)["ok"])
+        self.assertFalse(output.exists())
 
     def test_preflight_does_not_create_output(self):
         output = self.root / "not-written"

@@ -29,11 +29,75 @@ TRAIN_SCRIPT = MODEL_ROOT / "08_UNet高精度流场重建训练.py"
 SOURCE_FIGURES = DESKTOP_ROOT / "论文图表补全/figures"
 
 
-if __name__ == "__main__" and wants_path_check("导出论文图表与相关数据"):
-    raise SystemExit(print_path_check(DESKTOP_ROOT, DESKTOP_ROOT / "论文图片与数据交付_20260710", {
-        "figures": SOURCE_FIGURES, "dataset": DATASET, "field_dir": FIELD_DIR, "training_script": TRAIN_SCRIPT,
-        "checkpoint": RESULT_DIR / "best_model.pth", "normalization": RESULT_DIR / "normalization_stats.npz",
-    }))
+CHECKPOINT = RESULT_DIR / "best_model.pth"
+NORMALIZATION = RESULT_DIR / "normalization_stats.npz"
+TRAIN_HISTORY = RESULT_DIR / "train_history.csv"
+DE_HISTORY = MODEL_ROOT / "optimization_results/mlp_cnn_de_multiloss_e10/de_history.csv"
+SENSITIVITY_GLOBAL = MODEL_ROOT / "analysis_results/sensitivity/rf_importance.csv"
+SENSITIVITY_LOCAL = MODEL_ROOT / "analysis_results/sensitivity/local_perturbation_eta.csv"
+OUTPUT_BASE = DESKTOP_ROOT / "论文图片与数据交付_20260710"
+
+STATIC_FIGURES = {
+    "图1-2_技术路线图.png": SOURCE_FIGURES / "图1-2_本文研究技术路线图.png",
+    "图3-1_二维计算域.png": SOURCE_FIGURES / "图3-1_翼型柱阵列散热器二维计算域示意图.png",
+    "图3-2_二维网格图.png": SOURCE_FIGURES / "图3-2_fig3_3_mesh_comsol.png",
+    "图3-3_PVT数据集构建流程图.png": SOURCE_FIGURES / "图3-6_PVT三通道流热场数据集构建流程图.png",
+    "图3-4_速度场云图.png": SOURCE_FIGURES / "图3-7_fig3_7_velocity_field.png",
+    "图3-5_压力场云图.png": SOURCE_FIGURES / "图3-8_fig3_9_pressure_field.png",
+    "图3-6_温度场云图.png": SOURCE_FIGURES / "图3-9_fig3_8_temperature_field.png",
+    "图3-7_全局敏感性排序图.png": MODEL_ROOT / "analysis_results/sensitivity/sensitivity_bar_eta.png",
+    "图3-8_局部扰动敏感性图.png": MODEL_ROOT / "analysis_results/sensitivity/local_perturbation_eta.png",
+    "图4-1_MLP-CNN模型结构图.png": SOURCE_FIGURES / "图4-1_MLP-CNN流热场重建代理模型总体架构图.png",
+    "图4-11_优化结构速度场.png": MODEL_ROOT / "validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/velocity_magnitude.png",
+    "图4-12_优化结构压力场.png": MODEL_ROOT / "validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/pressure.png",
+    "图4-13_优化结构温度场.png": MODEL_ROOT / "validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/temperature.png",
+    "图5-1_三维模型图.png": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_clean_with_legends/chip_mlp_cnn_de_multiloss_e10_appearance.png",
+    "图5-2_三维网格图.png": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_clean_with_legends/chip_mlp_cnn_de_multiloss_e10_mesh.png",
+}
+COMPARISON_IMAGES = {
+    field: (
+        ROOT / f"comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_baseline_reference/exports_comparison/chip_baseline_reference_{field}.png",
+        ROOT / f"comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_comparison/chip_mlp_cnn_de_multiloss_e10_{field}.png",
+    )
+    for field in ("temperature", "velocity", "pressure")
+}
+GRID_SUMMARIES = {
+    name: MODEL_ROOT / "analysis_results/grid_independence" / name
+    for name in (
+        "grid_independence_2d_real_results.csv",
+        "grid_independence_3d_real_results.csv",
+        "grid_independence_summary.csv",
+        "grid_independence_summary.md",
+    )
+}
+
+
+def check_export_paths(*, quiet_on_success: bool = False) -> int:
+    required = {
+        "dataset": DATASET,
+        "field_dir": FIELD_DIR,
+        "training_script": TRAIN_SCRIPT,
+        "checkpoint": CHECKPOINT,
+        "normalization": NORMALIZATION,
+        "train_history": TRAIN_HISTORY,
+        "de_history": DE_HISTORY,
+        "sensitivity_global": SENSITIVITY_GLOBAL,
+        "sensitivity_local": SENSITIVITY_LOCAL,
+        **STATIC_FIGURES,
+        **GRID_SUMMARIES,
+    }
+    for field, (baseline, optimized) in COMPARISON_IMAGES.items():
+        required[f"3d_baseline_{field}"] = baseline
+        required[f"3d_optimized_{field}"] = optimized
+    return print_path_check(DESKTOP_ROOT, OUTPUT_BASE, required,
+                            directories={"field_dir"}, quiet_on_success=quiet_on_success)
+
+
+if __name__ == "__main__":
+    preflight = wants_path_check("导出论文图表与相关数据（预检仅核对固定输入，逐算例场数据在正式运行时读取）")
+    status = check_export_paths(quiet_on_success=not preflight)
+    if preflight or status:
+        raise SystemExit(status)
 
 
 import matplotlib.pyplot as plt
@@ -43,7 +107,7 @@ from torch.utils.data import DataLoader
 
 
 def unique_output_dir() -> Path:
-    base = DESKTOP_ROOT / "论文图片与数据交付_20260710"
+    base = OUTPUT_BASE
     if not base.exists():
         return base
     return base.with_name(base.name + "_" + datetime.now().strftime("%H%M%S"))
@@ -63,7 +127,7 @@ def load_test_predictions(module: ModuleType) -> dict[str, np.ndarray | list[str
         arrays = {name: data[name] for name in ["case_id", "params", "fields", "targets", "eta"]}
         field_names = [str(item) for item in data["field_names"]]
         nu0, f0 = float(data["nu0"]), float(data["f0"])
-    with np.load(RESULT_DIR / "normalization_stats.npz") as stats_file:
+    with np.load(NORMALIZATION) as stats_file:
         stats = {name: stats_file[name] for name in stats_file.files if name not in {"nu0", "f0", "output_hw"}}
         output_hw = tuple(int(value) for value in stats_file["output_hw"])
     _, _, test_idx = module.split_indices(arrays["params"].shape[0], 42)
@@ -76,9 +140,9 @@ def load_test_predictions(module: ModuleType) -> dict[str, np.ndarray | list[str
     device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
     model = module.ConditionalUNet(output_hw, output_channels=len(field_names)).to(device)
     try:
-        state = torch.load(RESULT_DIR / "best_model.pth", map_location=device, weights_only=True)
+        state = torch.load(CHECKPOINT, map_location=device, weights_only=True)
     except TypeError:
-        state = torch.load(RESULT_DIR / "best_model.pth", map_location=device)
+        state = torch.load(CHECKPOINT, map_location=device)
     model.load_state_dict(state)
     true_t, pred_t, true_f, pred_f, case_ids = module.collect_predictions(model, loader, stats, device)
     return {
@@ -176,7 +240,7 @@ def save_representative_field_csv(path: Path, raw: dict[str, np.ndarray]) -> Non
 
 
 def save_training_and_de_figures(image_dir: Path, data_dir: Path) -> None:
-    history = np.genfromtxt(RESULT_DIR / "train_history.csv", delimiter=",", names=True)
+    history = np.genfromtxt(TRAIN_HISTORY, delimiter=",", names=True)
     np.savetxt(data_dir / "train_loss.csv", np.column_stack([history["epoch"], history["train_loss"], history["val_loss"]]),
                delimiter=",", header="epoch,train_loss,val_loss", comments="")
     figure, axis = plt.subplots(figsize=(7.2, 4.6), dpi=180)
@@ -189,7 +253,7 @@ def save_training_and_de_figures(image_dir: Path, data_dir: Path) -> None:
     figure.savefig(image_dir / "图4-2_损失收敛曲线.png", bbox_inches="tight")
     plt.close(figure)
 
-    source = MODEL_ROOT / "optimization_results/mlp_cnn_de_multiloss_e10/de_history.csv"
+    source = DE_HISTORY
     shutil.copy2(source, data_dir / "de_history.csv")
     de = np.genfromtxt(source, delimiter=",", names=True)
     figure, axis = plt.subplots(figsize=(7.2, 4.6), dpi=180)
@@ -202,34 +266,15 @@ def save_training_and_de_figures(image_dir: Path, data_dir: Path) -> None:
 
 
 def copy_static_figures(image_dir: Path) -> dict[str, str]:
-    sources = {
-        "图1-2_技术路线图.png": SOURCE_FIGURES / "图1-2_本文研究技术路线图.png",
-        "图3-1_二维计算域.png": SOURCE_FIGURES / "图3-1_翼型柱阵列散热器二维计算域示意图.png",
-        "图3-2_二维网格图.png": SOURCE_FIGURES / "图3-2_fig3_3_mesh_comsol.png",
-        "图3-3_PVT数据集构建流程图.png": SOURCE_FIGURES / "图3-6_PVT三通道流热场数据集构建流程图.png",
-        "图3-4_速度场云图.png": SOURCE_FIGURES / "图3-7_fig3_7_velocity_field.png",
-        "图3-5_压力场云图.png": SOURCE_FIGURES / "图3-8_fig3_9_pressure_field.png",
-        "图3-6_温度场云图.png": SOURCE_FIGURES / "图3-9_fig3_8_temperature_field.png",
-        "图3-7_全局敏感性排序图.png": MODEL_ROOT / "analysis_results/sensitivity/sensitivity_bar_eta.png",
-        "图3-8_局部扰动敏感性图.png": MODEL_ROOT / "analysis_results/sensitivity/local_perturbation_eta.png",
-        "图4-1_MLP-CNN模型结构图.png": SOURCE_FIGURES / "图4-1_MLP-CNN流热场重建代理模型总体架构图.png",
-        "图4-11_优化结构速度场.png": MODEL_ROOT / "validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/velocity_magnitude.png",
-        "图4-12_优化结构压力场.png": MODEL_ROOT / "validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/pressure.png",
-        "图4-13_优化结构温度场.png": MODEL_ROOT / "validation_results/mlp_cnn_de_multiloss_e10/comsol/case_1/cfd_solution/temperature.png",
-        "图5-1_三维模型图.png": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_clean_with_legends/chip_mlp_cnn_de_multiloss_e10_appearance.png",
-        "图5-2_三维网格图.png": ROOT / "comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_clean_with_legends/chip_mlp_cnn_de_multiloss_e10_mesh.png",
-    }
     manifest = {}
-    for output_name, source in sources.items():
-        if not source.exists():
-            raise FileNotFoundError(source)
+    for output_name, source in STATIC_FIGURES.items():
         shutil.copy2(source, image_dir / output_name)
         manifest[output_name] = str(source)
     return manifest
 
 
 def save_sensitivity_data(data_dir: Path) -> None:
-    with (MODEL_ROOT / "analysis_results/sensitivity/rf_importance.csv").open(encoding="utf-8-sig", newline="") as handle:
+    with (SENSITIVITY_GLOBAL).open(encoding="utf-8-sig", newline="") as handle:
         global_data = list(csv.DictReader(handle))
     with (data_dir / "sensitivity_global.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
@@ -237,7 +282,7 @@ def save_sensitivity_data(data_dir: Path) -> None:
         for row in global_data:
             if row["target"] == "eta":
                 writer.writerow([row["parameter"], row["rf_permutation_importance"]])
-    with (MODEL_ROOT / "analysis_results/sensitivity/local_perturbation_eta.csv").open(encoding="utf-8-sig", newline="") as handle:
+    with (SENSITIVITY_LOCAL).open(encoding="utf-8-sig", newline="") as handle:
         local = list(csv.DictReader(handle))
     with (data_dir / "sensitivity_local.csv").open("w", newline="", encoding="utf-8-sig") as handle:
         writer = csv.writer(handle)
@@ -247,8 +292,7 @@ def save_sensitivity_data(data_dir: Path) -> None:
 
 
 def save_3d_comparison(image_dir: Path, field: str, title: str) -> None:
-    baseline = ROOT / f"comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_baseline_reference/exports_comparison/chip_baseline_reference_{field}.png"
-    optimized = ROOT / f"comsol_3d_airfoil_radiator/generated_chip_airfoil_heat_sink/chip_mlp_cnn_de_multiloss_e10/exports_comparison/chip_mlp_cnn_de_multiloss_e10_{field}.png"
+    baseline, optimized = COMPARISON_IMAGES[field]
     figure, axes = plt.subplots(1, 2, figsize=(14, 5.2), dpi=160)
     for axis, path, label in zip(axes, [baseline, optimized], ["Baseline", "Optimized"]):
         axis.imshow(plt.imread(path))
@@ -274,9 +318,8 @@ def save_baseline_and_grid_data(data_dir: Path) -> None:
                          "Nu3D0": 39.72984480163116, "f3D0": 2.5818406177419426, "eta3D0": 1.0},
     }
     (data_dir / "baseline_reference.json").write_text(json.dumps(baseline, ensure_ascii=False, indent=2), encoding="utf-8")
-    grid_dir = MODEL_ROOT / "analysis_results/grid_independence"
-    for name in ["grid_independence_2d_real_results.csv", "grid_independence_3d_real_results.csv", "grid_independence_summary.csv", "grid_independence_summary.md"]:
-        shutil.copy2(grid_dir / name, data_dir / name)
+    for name, source in GRID_SUMMARIES.items():
+        shutil.copy2(source, data_dir / name)
 
 
 def write_readme(output_dir: Path, manifest: dict[str, str], representative_case: int) -> None:
@@ -294,6 +337,13 @@ def write_readme(output_dir: Path, manifest: dict[str, str], representative_case
 
 
 def main() -> None:
+    # Resolve the data-dependent inputs before creating an output package.
+    module = load_module()
+    predictions = load_test_predictions(module)
+    index = representative_index(predictions)
+    case_id = int(predictions["case_ids"][index])
+    extent, domain, raw = load_physical_grid(case_id)
+
     output_dir = unique_output_dir()
     image_dir, data_dir = output_dir / "图片", output_dir / "数据"
     image_dir.mkdir(parents=True)
@@ -303,16 +353,11 @@ def main() -> None:
     save_sensitivity_data(data_dir)
     save_baseline_and_grid_data(data_dir)
 
-    module = load_module()
-    predictions = load_test_predictions(module)
     save_test_predictions(data_dir / "test_predictions.csv", predictions)
     save_scatter(image_dir / "图4-3_Nu预测散点图.png", predictions["true_t"][:, 0], predictions["pred_t"][:, 0], "Nu")
     save_scatter(image_dir / "图4-4_f预测散点图.png", predictions["true_t"][:, 1], predictions["pred_t"][:, 1], "f")
     save_scatter(image_dir / "图4-5_eta预测散点图.png", predictions["eta_true"], predictions["eta_pred"], "eta")
 
-    index = representative_index(predictions)
-    case_id = int(predictions["case_ids"][index])
-    extent, domain, raw = load_physical_grid(case_id)
     true_field, pred_field = predictions["true_f"][index], predictions["pred_f"][index]
     names = list(predictions["field_names"])
     save_pvt_comparison(image_dir / "图4-6_PVT重建对比图.png", true_field, pred_field, names, extent, domain)

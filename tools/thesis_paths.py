@@ -5,7 +5,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
-from collections.abc import Mapping
+from collections.abc import Collection, Mapping
 from pathlib import Path
 
 
@@ -31,9 +31,20 @@ def wants_path_check(description: str) -> bool:
     return parser.parse_args().check_paths
 
 
-def print_path_check(workdir: Path, output: Path, required: Mapping[str, Path]) -> int:
-    """只检查路径是否存在，不创建目录或读取文件内容。"""
-    rows = {name: {"path": str(path), "exists": path.exists()} for name, path in required.items()}
+def print_path_check(
+    workdir: Path,
+    output: Path,
+    required: Mapping[str, Path],
+    *,
+    directories: Collection[str] | None = None,
+    quiet_on_success: bool = False,
+) -> int:
+    """只检查路径；指定目录键后，其余路径必须是文件。"""
+    rows = {}
+    for name, path in required.items():
+        exists = path.exists() if directories is None else (path.is_dir() if name in directories else path.is_file())
+        rows[name] = {"path": str(path), "exists": exists}
     ok = all(row["exists"] for row in rows.values())
-    print(json.dumps({"workdir": str(workdir), "output": str(output), "inputs": rows, "ok": ok}, ensure_ascii=False, indent=2))
+    if not (ok and quiet_on_success):
+        print(json.dumps({"workdir": str(workdir), "output": str(output), "inputs": rows, "ok": ok}, ensure_ascii=False, indent=2))
     return 0 if ok else 1
