@@ -74,7 +74,7 @@ def summarize(rows: list[dict[str, object]]) -> dict[str, object]:
 def main() -> None:
     parser = argparse.ArgumentParser(description="运行 PVT 主模型 K 折验证")
     parser.add_argument("--dataset", default=str(DEFAULT_DATASET))
-    parser.add_argument("--field-dir", default=str(ROOT.parent / "七参数_PDE_PINN尝试" / "field_data_320x96"))
+    parser.add_argument("--field-dir", default=str(ROOT.parent / "legacy/七参数_PDE_PINN尝试" / "field_data_320x96"))
     parser.add_argument("--output-dir", default=str(DEFAULT_OUTPUT_DIR))
     parser.add_argument("--folds", type=int, default=3)
     parser.add_argument("--epochs", type=int, default=20)

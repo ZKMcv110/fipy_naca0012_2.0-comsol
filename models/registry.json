@@ -1,0 +1,94 @@
+{
+  "schema_version": 1,
+  "category": "models",
+  "assets": [
+    {
+      "id": "seven_checkpoint",
+      "path": "七参数_几何掩码代理优化/models/best_model.pth",
+      "kind": "file",
+      "stage": "model",
+      "source": "既有七参数几何掩码权重；只作目录登记",
+      "location": "project"
+    },
+    {
+      "id": "seven_checkpoint_stats",
+      "path": "七参数_几何掩码代理优化/models/stats.json",
+      "kind": "file",
+      "stage": "model",
+      "source": "既有七参数权重部署统计",
+      "location": "project"
+    },
+    {
+      "id": "field_training_outputs",
+      "path": "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50",
+      "kind": "directory",
+      "stage": "model",
+      "source": "既有场重建 E50 产物目录；不将目录存在等同于部署模型验证",
+      "location": "project"
+    },
+    {
+      "id": "repaired_baseline",
+      "path": "baseline_repaired_2027_DotBaselineRepair.mph",
+      "kind": "file",
+      "stage": "model",
+      "source": "2026-12-29 COMSOL 2027 中档修复基准保存解",
+      "location": "comsol2027_evidence"
+    },
+    {
+      "id": "repaired_candidate",
+      "path": "candidate_repaired_2027_DotCandidateRepair.mph",
+      "kind": "file",
+      "stage": "model",
+      "source": "2026-12-29 COMSOL 2027 中档修复候选保存解",
+      "location": "comsol2027_evidence"
+    },
+    {
+      "id": "fine_baseline",
+      "path": "mesh_stability_20261229_v2/FineSolveBaseline2027_FineSolveBaseline2027.mph",
+      "kind": "file",
+      "stage": "model",
+      "source": "2026-12-29 细档基准保存解；不代表网格无关",
+      "location": "comsol2027_evidence"
+    },
+    {
+      "id": "fine_candidate",
+      "path": "mesh_stability_20261229_v2/FineSolveCandidate2027_FineSolveCandidate2027.mph",
+      "kind": "file",
+      "stage": "model",
+      "source": "2026-12-29 细档候选保存解；不代表网格无关",
+      "location": "comsol2027_evidence"
+    },
+    {
+      "id": "corrected_e30_checkpoint",
+      "path": "outputs/论文证据链_20261208/七参数重算/修正全量训练_seed42_20261209/best_model.pth",
+      "kind": "file",
+      "stage": "model",
+      "source": "主线补充：修正训练30轮 seed42 权重，Sobol来源",
+      "location": "project"
+    },
+    {
+      "id": "corrected_e30_normalization",
+      "path": "outputs/论文证据链_20261208/七参数重算/修正全量训练_seed42_20261209/normalization_stats.npz",
+      "kind": "file",
+      "stage": "model",
+      "source": "主线补充：必须与修正30轮权重配套",
+      "location": "project"
+    },
+    {
+      "id": "original_e50_checkpoint",
+      "path": "七参数_MLP_CNN流场重建/results/unet_pUt_320x96_full_e50/best_model.pth",
+      "kind": "file",
+      "stage": "model",
+      "source": "论文历史50轮模型；不可与修正30轮混用",
+      "location": "project"
+    },
+    {
+      "id": "corrected_verified_candidate",
+      "path": "outputs/论文证据链_20261208/七参数重算/修正全量DE复算_seed42_20261209/candidate_verified.mph",
+      "kind": "file",
+      "stage": "model",
+      "source": "修正固定功率候选独立复算保存解",
+      "location": "project"
+    }
+  ]
+}

@@ -4,7 +4,7 @@
 """从COMSOL结果重建七参数标签表。
 
 两种用法：
-1. 初始兼容旧数据：从现有 consol_cfddata/labels.csv 复制六参数结果，并补 theta=0。
+1. 初始兼容旧数据：从现有 data/raw/consol_cfddata/labels.csv 复制六参数结果，并补 theta=0。
 2. 正式七参数流程：从本目录 comsol_results/case_x/result.json 重建 labels_7param.csv。
 """
 
@@ -51,7 +51,7 @@ def from_result_json(results_dir: Path) -> pd.DataFrame:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="重建七参数 labels_7param.csv")
-    parser.add_argument("--existing-labels", default=str(PROJECT_ROOT / "consol_cfddata" / "labels.csv"))
+    parser.add_argument("--existing-labels", default=str(PROJECT_ROOT / "data/raw/consol_cfddata" / "labels.csv"))
     parser.add_argument("--results-dir", default=str(ROOT / "comsol_results"))
     parser.add_argument("--mode", choices=["existing", "results"], default="existing")
     parser.add_argument("--output", default=str(ROOT / "samples" / "labels_7param.csv"))

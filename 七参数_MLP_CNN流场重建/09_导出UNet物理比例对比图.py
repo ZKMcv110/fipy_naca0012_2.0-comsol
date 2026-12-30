@@ -8,6 +8,9 @@ from __future__ import annotations
 import argparse
 import importlib.util
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
 
 import numpy as np
 import torch
@@ -32,13 +35,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="导出 U-Net 物理比例重建对比图")
     parser.add_argument("--model-dir", default=str(ROOT / "results" / "unet_mask_field_e5"))
     parser.add_argument("--dataset", default=str(ROOT / "data" / "field_reconstruction_dataset_full.npz"))
-    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data"))
+    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data"))
     parser.add_argument("--max-cases", type=int, default=3)
     args = parser.parse_args()
 
     mod = load_train_module()
     model_dir = Path(args.model_dir)
-    field_dir = Path(args.field_dir)
+    field_dir = resolve_input_path(args.field_dir)
     stats_npz = np.load(model_dir / "normalization_stats.npz")
     stats = {key: stats_npz[key] for key in [
         "param_mean", "param_std", "field_mean", "field_std",

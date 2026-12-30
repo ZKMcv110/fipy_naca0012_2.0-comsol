@@ -133,7 +133,7 @@ def build_artifacts() -> list[Artifact]:
         Artifact(
             "项目说明",
             "项目说明书",
-            project_path("docs/10-项目说明书.md"),
+            project_path("docs/1.0_项目介绍/1.2_项目说明.md"),
         ),
     ]
 

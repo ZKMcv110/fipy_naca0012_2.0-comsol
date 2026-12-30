@@ -21,6 +21,9 @@ import json
 import time
 from dataclasses import dataclass
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
 from typing import Iterable
 
 import numpy as np
@@ -34,7 +37,7 @@ from torch.utils.data import DataLoader, Dataset
 ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = ROOT.parent
 DEFAULT_DATASET = ROOT / "data" / "field_reconstruction_dataset_320x96_full_pUt.npz"
-DEFAULT_FIELD_DIR = PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data_320x96"
+DEFAULT_FIELD_DIR = PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data_320x96"
 DEFAULT_OUTPUT_DIR = ROOT / "results" / "pvt_ablation"
 
 
@@ -700,7 +703,7 @@ def train_one_group(
 ) -> dict[str, object]:
     output_hw = tuple(int(x) for x in arrays["fields"].shape[-2:])
     stats = make_stats(arrays, train_idx)
-    field_dir = Path(args.field_dir)
+    field_dir = resolve_input_path(args.field_dir)
     spatial_by_case, boundary_by_case = build_spatial_maps(config, arrays, field_dir, output_hw)
     spatial_channels = next(iter(spatial_by_case.values())).shape[0]
     loaders = make_loaders(

@@ -13,6 +13,15 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
+import sys
+
+# 旧脚本保持原路径与 ROOT 语义，领域实现由 src 包提供。
+_SOURCE = Path(__file__).resolve().parents[1] / "src"
+if str(_SOURCE) not in sys.path:
+    sys.path.insert(0, str(_SOURCE))
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -53,8 +62,14 @@ def split_indices(count: int, seed: int) -> tuple[np.ndarray, np.ndarray, np.nda
 def infer_grid(data: np.lib.npyio.NpzFile) -> tuple[int, int]:
     xs = np.unique(data["x"])
     ys = np.unique(data["y"])
-    if xs.size * ys.size != data["T"].size:
-        raise ValueError(f"无法由 x/y 推断规则网格: {xs.size} x {ys.size} != {data['T'].size}")
+    if "domain" in data:
+        point_count = data["domain"].size
+    elif "T" in data:
+        point_count = data["T"].size
+    else:
+        raise ValueError("全场文件缺少domain或T网格数组")
+    if xs.size * ys.size != point_count:
+        raise ValueError(f"无法由 x/y 推断规则网格: {xs.size} x {ys.size} != {point_count}")
     return int(ys.size), int(xs.size)
 
 
@@ -128,80 +143,7 @@ class FieldMaskDataset(Dataset):
         }
 
 
-class ConvBlock(nn.Module):
-    def __init__(self, in_channels: int, out_channels: int):
-        super().__init__()
-        self.net = nn.Sequential(
-            nn.Conv2d(in_channels, out_channels, 3, padding=1),
-            nn.BatchNorm2d(out_channels),
-            nn.ReLU(inplace=True),
-            nn.Conv2d(out_channels, out_channels, 3, padding=1),
-            nn.BatchNorm2d(out_channels),
-            nn.ReLU(inplace=True),
-        )
-
-    def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x)
-
-
-class ConditionalUNet(nn.Module):
-    def __init__(
-        self,
-        output_hw: tuple[int, int],
-        output_channels: int = 4,
-        spatial_channels: int = 4,
-        latent_dim: int = 128,
-        latent_channels: int = 16,
-        base_channels: int = 32,
-    ):
-        super().__init__()
-        self.output_hw = output_hw
-        self.param_encoder = nn.Sequential(
-            nn.Linear(7, 128),
-            nn.ReLU(inplace=True),
-            nn.Linear(128, latent_dim),
-            nn.ReLU(inplace=True),
-        )
-        self.latent_to_map = nn.Linear(latent_dim, latent_channels)
-        in_channels = spatial_channels + latent_channels
-        self.enc1 = ConvBlock(in_channels, base_channels)
-        self.enc2 = ConvBlock(base_channels, base_channels * 2)
-        self.enc3 = ConvBlock(base_channels * 2, base_channels * 4)
-        self.bridge = ConvBlock(base_channels * 4, base_channels * 8)
-        self.up3 = nn.ConvTranspose2d(base_channels * 8, base_channels * 4, 2, stride=2)
-        self.dec3 = ConvBlock(base_channels * 8, base_channels * 4)
-        self.up2 = nn.ConvTranspose2d(base_channels * 4, base_channels * 2, 2, stride=2)
-        self.dec2 = ConvBlock(base_channels * 4, base_channels * 2)
-        self.up1 = nn.ConvTranspose2d(base_channels * 2, base_channels, 2, stride=2)
-        self.dec1 = ConvBlock(base_channels * 2, base_channels)
-        self.out_conv = nn.Conv2d(base_channels, output_channels, 1)
-        self.head = nn.Sequential(
-            nn.Linear(latent_dim, 128),
-            nn.ReLU(inplace=True),
-            nn.Linear(128, 2),
-        )
-
-    def forward(self, params: torch.Tensor, spatial: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        latent = self.param_encoder(params)
-        latent_map = self.latent_to_map(latent)[:, :, None, None]
-        latent_map = latent_map.expand(-1, -1, spatial.shape[-2], spatial.shape[-1])
-        x = torch.cat([spatial, latent_map], dim=1)
-        # 50x80 不能被 8 整除，先补到 56x80，输出后裁回原尺寸。
-        pad_h = (8 - x.shape[-2] % 8) % 8
-        if pad_h:
-            x = F.pad(x, (0, 0, 0, pad_h), mode="replicate")
-        e1 = self.enc1(x)
-        e2 = self.enc2(F.max_pool2d(e1, 2))
-        e3 = self.enc3(F.max_pool2d(e2, 2))
-        bridge = self.bridge(F.max_pool2d(e3, 2))
-        d3 = self.up3(bridge)
-        d3 = self.dec3(torch.cat([d3, e3], dim=1))
-        d2 = self.up2(d3)
-        d2 = self.dec2(torch.cat([d2, e2], dim=1))
-        d1 = self.up1(d2)
-        d1 = self.dec1(torch.cat([d1, e1], dim=1))
-        field = self.out_conv(d1)[..., : self.output_hw[0], : self.output_hw[1]]
-        return field, self.head(latent)
+from airfoil_cfd.surrogate.models import ConvBlock, ConditionalUNet
 
 
 def denormalize_targets(pred_target: torch.Tensor, stats: dict[str, np.ndarray]) -> tuple[torch.Tensor, torch.Tensor]:
@@ -241,21 +183,22 @@ def compute_loss(
     beta: float,
     gamma: float,
     grad_weight: float,
+    target_names: list[str],
 ) -> tuple[torch.Tensor, dict[str, float]]:
     field_diff = (pred_field - true_field) ** 2
     field_losses = field_diff.mean(dim=(0, 2, 3))
     weighted_field = torch.sum(field_losses * weights)
     grad = gradient_loss(pred_field, true_field)
-    nu_loss = F.mse_loss(pred_target[:, 0], true_target[:, 0])
-    f_loss = F.mse_loss(pred_target[:, 1], true_target[:, 1])
+    first_loss = F.mse_loss(pred_target[:, 0], true_target[:, 0])
+    second_loss = F.mse_loss(pred_target[:, 1], true_target[:, 1])
     pred_eta = normalized_eta_from_target(pred_target, stats, nu0, f0)
     eta_loss = F.mse_loss(pred_eta, true_eta)
-    loss = weighted_field + grad_weight * grad + alpha * nu_loss + beta * f_loss + gamma * eta_loss
+    loss = weighted_field + grad_weight * grad + alpha * first_loss + beta * second_loss + gamma * eta_loss
     parts = {f"L_field_{idx}": float(value.detach().cpu()) for idx, value in enumerate(field_losses)}
     parts.update({
         "L_grad": float(grad.detach().cpu()),
-        "L_Nu": float(nu_loss.detach().cpu()),
-        "L_f": float(f_loss.detach().cpu()),
+        f"L_{target_names[0]}": float(first_loss.detach().cpu()),
+        f"L_{target_names[1]}": float(second_loss.detach().cpu()),
         "L_eta": float(eta_loss.detach().cpu()),
     })
     return loss, parts
@@ -274,6 +217,7 @@ def run_epoch(
     beta,
     gamma,
     grad_weight,
+    target_names,
 ) -> tuple[float, dict[str, float]]:
     model.train(optimizer is not None)
     total, count = 0.0, 0
@@ -287,7 +231,7 @@ def run_epoch(
         pred_field, pred_target = model(params, spatial)
         loss, parts = compute_loss(
             pred_field, fields, pred_target, targets, eta,
-            stats, nu0, f0, weights, alpha, beta, gamma, grad_weight,
+            stats, nu0, f0, weights, alpha, beta, gamma, grad_weight, target_names,
         )
         if optimizer is not None:
             optimizer.zero_grad()
@@ -366,8 +310,19 @@ def save_physical_field_comparison(
     plt.close(fig)
 
 
-def save_prediction_scatter(out_dir: Path, true_t: np.ndarray, pred_t: np.ndarray, eta_true: np.ndarray, eta_pred: np.ndarray) -> None:
-    labels = [("Nu", true_t[:, 0], pred_t[:, 0]), ("f", true_t[:, 1], pred_t[:, 1]), ("eta", eta_true, eta_pred)]
+def save_prediction_scatter(
+    out_dir: Path,
+    true_t: np.ndarray,
+    pred_t: np.ndarray,
+    eta_true: np.ndarray,
+    eta_pred: np.ndarray,
+    target_names: list[str],
+) -> None:
+    labels = [
+        (target_names[0], true_t[:, 0], pred_t[:, 0]),
+        (target_names[1], true_t[:, 1], pred_t[:, 1]),
+        ("eta", eta_true, eta_pred),
+    ]
     fig, axes = plt.subplots(1, 3, figsize=(12, 3.6))
     for ax, (name, y_true, y_pred) in zip(axes, labels):
         ax.scatter(y_true, y_pred, s=18, alpha=0.75)
@@ -383,10 +338,50 @@ def save_prediction_scatter(out_dir: Path, true_t: np.ndarray, pred_t: np.ndarra
     plt.close(fig)
 
 
+def field_error_metrics(
+    true_fields: np.ndarray,
+    pred_fields: np.ndarray,
+    case_ids: np.ndarray,
+    masks: dict[int, np.ndarray],
+    field_names: list[str],
+    train_std: np.ndarray,
+) -> dict[str, float | str]:
+    """逐通道报告物理误差，并以训练集标准差归一化后汇总。"""
+    diff = pred_fields - true_fields
+    scale = np.asarray(train_std, dtype=np.float64).reshape(1, -1, 1, 1)
+    normalized = diff / np.maximum(scale, 1e-12)
+    metrics: dict[str, float | str] = {
+        "field_nMAE": float(np.mean(np.abs(normalized))),
+        "field_nRMSE": float(np.sqrt(np.mean(normalized ** 2))),
+        "field_error_normalization": "各场通道误差分别除以训练集该通道标准差，再等权汇总",
+    }
+    boundary_masks = []
+    for case_id in case_ids:
+        solid = torch.tensor(masks[int(case_id)][1][None, None], dtype=torch.float32)
+        dilated = F.max_pool2d(solid, kernel_size=5, stride=1, padding=2)
+        eroded = -F.max_pool2d(-solid, kernel_size=5, stride=1, padding=2)
+        boundary_masks.append((dilated > eroded).numpy()[0, 0])
+    boundary = np.stack(boundary_masks)
+    metrics["boundary_band_definition"] = "由5×5最大池化膨胀掩膜与最小池化腐蚀掩膜之差确定，包含固体边缘及邻近网格"
+    if boundary.any():
+        boundary_scaled = normalized * boundary[:, None]
+        denominator = max(int(boundary.sum()), 1)
+        for channel, name in enumerate(field_names):
+            channel_abs = np.abs(diff[:, channel][boundary])
+            channel_norm = np.abs(normalized[:, channel][boundary])
+            metrics[f"{name}_MAE"] = float(np.mean(np.abs(diff[:, channel])))
+            metrics[f"{name}_RMSE"] = float(np.sqrt(np.mean(diff[:, channel] ** 2)))
+            metrics[f"{name}_nMAE"] = float(np.mean(np.abs(normalized[:, channel])))
+            metrics[f"boundary_{name}_MAE"] = float(channel_abs.mean())
+            metrics[f"boundary_{name}_nMAE"] = float(channel_norm.mean())
+        metrics["boundary_nMAE"] = float(np.sum(np.abs(boundary_scaled)) / (denominator * len(field_names)))
+    return metrics
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="训练条件 U-Net 高精度流热场重建模型")
     parser.add_argument("--dataset", default=str(ROOT / "data" / "field_reconstruction_dataset_full.npz"))
-    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data"))
+    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data"))
     parser.add_argument("--output-dir", default=str(ROOT / "results" / "unet_mask_field_e30"))
     parser.add_argument("--epochs", type=int, default=30)
     parser.add_argument("--batch-size", type=int, default=16)
@@ -408,13 +403,16 @@ def main() -> None:
         for key in arrays:
             arrays[key] = arrays[key][: args.limit]
     field_names = [str(x) for x in data["field_names"]]
+    target_names = [str(x) for x in data["target_names"]] if "target_names" in data else ["Nu", "f"]
+    if len(target_names) != 2 or len(field_names) != arrays["fields"].shape[1]:
+        raise ValueError("数据集中的目标名或场通道名数量与数组形状不一致")
     nu0, f0 = float(data["nu0"]), float(data["f0"])
     output_hw = tuple(int(x) for x in arrays["fields"].shape[-2:])
     train_idx, val_idx, test_idx = split_indices(arrays["params"].shape[0], args.seed)
     stats = make_stats(arrays, train_idx)
     coords = make_coord_channels(output_hw)
 
-    field_dir = Path(args.field_dir)
+    field_dir = resolve_input_path(args.field_dir)
     masks = {
         int(case_id): load_domain_mask(field_dir, int(case_id), output_hw)
         for case_id in arrays["case_id"]
@@ -434,6 +432,7 @@ def main() -> None:
         eta_std=stats["eta_std"],
         nu0=np.float32(nu0),
         f0=np.float32(f0),
+        target_names=np.asarray(target_names),
         output_hw=np.asarray(output_hw, dtype=np.int64),
     )
 
@@ -457,11 +456,11 @@ def main() -> None:
     for epoch in range(1, args.epochs + 1):
         train_loss, train_parts = run_epoch(
             model, loaders["train"], optimizer, device, stats, nu0, f0,
-            weights, args.alpha, args.beta, args.gamma, args.grad_weight,
+            weights, args.alpha, args.beta, args.gamma, args.grad_weight, target_names,
         )
         val_loss, val_parts = run_epoch(
             model, loaders["val"], None, device, stats, nu0, f0,
-            weights, args.alpha, args.beta, args.gamma, args.grad_weight,
+            weights, args.alpha, args.beta, args.gamma, args.grad_weight, target_names,
         )
         scheduler.step()
         row = {"epoch": epoch, "train_loss": train_loss, "val_loss": val_loss, "lr": scheduler.get_last_lr()[0]}
@@ -487,30 +486,28 @@ def main() -> None:
         "condition_inputs": "seven parameters + air/solid domain mask + normalized x/y coordinates",
         "field_weights": args.field_weights,
         "grad_weight": args.grad_weight,
-        "loss_formula": f"weighted({','.join(field_names)}) + grad_weight*L_grad + alpha*L_Nu + beta*L_f + gamma*L_eta",
+        "target_names": target_names,
+        "objective_formula": f"({target_names[0]}/{target_names[0]}0)/({target_names[1]}/{target_names[1]}0)^(1/3)",
+        "loss_formula": f"weighted({','.join(field_names)}) + grad_weight*L_grad + alpha*L_{target_names[0]} + beta*L_{target_names[1]} + gamma*L_eta",
         "alpha": args.alpha,
         "beta": args.beta,
         "gamma": args.gamma,
-        "Nu_R2": float(r2_score(true_t[:, 0], pred_t[:, 0])),
-        "Nu_MAE": float(mean_absolute_error(true_t[:, 0], pred_t[:, 0])),
-        "f_R2": float(r2_score(true_t[:, 1], pred_t[:, 1])),
-        "f_MAE": float(mean_absolute_error(true_t[:, 1], pred_t[:, 1])),
         "eta_R2": float(r2_score(eta_true, eta_pred)),
         "eta_MAE": float(mean_absolute_error(eta_true, eta_pred)),
-        "field_MAE": float(np.mean(np.abs(true_f - pred_f))),
-        "field_RMSE": float(np.sqrt(np.mean((true_f - pred_f) ** 2))),
     }
-    for idx, name in enumerate(field_names):
-        diff = true_f[:, idx] - pred_f[:, idx]
-        metrics[f"{name}_MAE"] = float(np.mean(np.abs(diff)))
-        metrics[f"{name}_RMSE"] = float(np.sqrt(np.mean(diff ** 2)))
+    for idx, name in enumerate(target_names):
+        metrics[f"{name}_R2"] = float(r2_score(true_t[:, idx], pred_t[:, idx]))
+        metrics[f"{name}_MAE"] = float(mean_absolute_error(true_t[:, idx], pred_t[:, idx]))
+    metrics.update(field_error_metrics(
+        true_f, pred_f, case_ids, masks, field_names, stats["field_std"][:, 0, 0]
+    ))
 
     config = {
         "dataset": str(Path(args.dataset).resolve()),
         "field_dir": str(field_dir.resolve()),
         "output_hw": list(output_hw),
         "field_names": field_names,
-        "target_names": ["Nu", "f"],
+        "target_names": target_names,
         "model": "ConditionalUNet",
         "output_channels": len(field_names),
         "condition_inputs": metrics["condition_inputs"],
@@ -535,7 +532,7 @@ def main() -> None:
     for i in range(min(3, len(case_ids))):
         save_field_comparison(out_dir, int(case_ids[i]), true_f[i], pred_f[i], field_names)
         save_physical_field_comparison(out_dir, field_dir, int(case_ids[i]), true_f[i], pred_f[i], field_names)
-    save_prediction_scatter(out_dir, true_t, pred_t, eta_true, eta_pred)
+    save_prediction_scatter(out_dir, true_t, pred_t, eta_true, eta_pred, target_names)
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
 
 

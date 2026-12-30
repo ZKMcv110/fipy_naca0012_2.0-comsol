@@ -11,6 +11,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
+
+# 旧脚本保持原路径与 ROOT 语义，领域实现由 src 包提供。
+_SOURCE = Path(__file__).resolve().parents[1] / "src"
+if str(_SOURCE) not in sys.path:
+    sys.path.insert(0, str(_SOURCE))
 
 import numpy as np
 import torch
@@ -31,38 +37,8 @@ PARAM_RANGES = {
 }
 
 
-class ParamToFieldNet(nn.Module):
-    def __init__(self, output_hw: tuple[int, int], latent_dim: int = 256):
-        super().__init__()
-        self.output_hw = output_hw
-        self.encoder = nn.Sequential(
-            nn.Linear(7, 128),
-            nn.ReLU(),
-            nn.Linear(128, latent_dim),
-            nn.ReLU(),
-        )
-        self.seed_h, self.seed_w = 5, 8
-        self.to_seed = nn.Linear(latent_dim, 128 * self.seed_h * self.seed_w)
-        self.decoder = nn.Sequential(
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(128, 96, 3, padding=1),
-            nn.ReLU(),
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(96, 64, 3, padding=1),
-            nn.ReLU(),
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(64, 32, 3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(32, 4, 3, padding=1),
-        )
-        self.head = nn.Sequential(nn.Linear(latent_dim, 128), nn.ReLU(), nn.Linear(128, 2))
-
-    def forward(self, params: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        latent = self.encoder(params)
-        seed = self.to_seed(latent).view(-1, 128, self.seed_h, self.seed_w)
-        field = self.decoder(seed)
-        field = F.interpolate(field, size=self.output_hw, mode="bilinear", align_corners=False)
-        return field, self.head(latent)
+from airfoil_cfd.surrogate.models import ParamToFieldNet
+from airfoil_cfd.optimization.differential_evolution import immediate_de
 
 
 def eta_value(nu: float, f_value: float, nu0: float, f0: float) -> float:
@@ -82,7 +58,7 @@ def load_model(model_dir: Path, device: torch.device) -> tuple[ParamToFieldNet, 
 def predict(model: ParamToFieldNet, stats: dict[str, np.ndarray], params: np.ndarray, device: torch.device) -> dict[str, float]:
     x = (params.astype(np.float32) - stats["param_mean"]) / stats["param_std"]
     with torch.no_grad():
-        _, pred_norm = model(torch.tensor(x[None, :], dtype=torch.float32, device=device))
+        pred_norm = model.predict_scalars(torch.tensor(x[None, :], dtype=torch.float32, device=device))
     pred = pred_norm.cpu().numpy()[0] * stats["target_std"] + stats["target_mean"]
     nu, f_value = float(pred[0]), float(pred[1])
     eta = eta_value(nu, f_value, float(stats["nu0"]), float(stats["f0"]))
@@ -90,30 +66,11 @@ def predict(model: ParamToFieldNet, stats: dict[str, np.ndarray], params: np.nda
 
 
 def simple_de(bounds: list[tuple[float, float]], objective, pop_size: int, generations: int, seed: int):
-    rng = np.random.default_rng(seed)
-    dim = len(bounds)
-    low = np.asarray([b[0] for b in bounds], dtype=np.float64)
-    high = np.asarray([b[1] for b in bounds], dtype=np.float64)
-    pop = low + rng.random((pop_size, dim)) * (high - low)
-    scores = np.asarray([objective(ind) for ind in pop], dtype=np.float64)
-    history = []
-    for gen in range(generations):
-        for i in range(pop_size):
-            choices = [idx for idx in range(pop_size) if idx != i]
-            a, b, c = pop[rng.choice(choices, size=3, replace=False)]
-            mutant = np.clip(a + 0.7 * (b - c), low, high)
-            cross = rng.random(dim) < 0.8
-            if not np.any(cross):
-                cross[rng.integers(0, dim)] = True
-            trial = np.where(cross, mutant, pop[i])
-            trial_score = objective(trial)
-            if trial_score > scores[i]:
-                pop[i], scores[i] = trial, trial_score
-        best_idx = int(np.argmax(scores))
-        history.append({"generation": gen + 1, "best_eta": float(scores[best_idx])})
-        print(f"generation={gen + 1:03d} best_eta={scores[best_idx]:.6f}")
-    best_idx = int(np.argmax(scores))
-    return pop[best_idx], float(scores[best_idx]), history
+    return immediate_de(
+        bounds, objective, pop_size, generations, seed,
+        mutation=0.7, crossover=0.8,
+        report=lambda gen, score: print(f"generation={gen:03d} best_eta={score:.6f}"),
+    )
 
 
 def main() -> None:

@@ -14,6 +14,9 @@ import importlib.util
 import math
 import sys
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -181,7 +184,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="导出 COMSOL 风格单变量图")
     parser.add_argument("--case-id", type=int, default=20009)
     parser.add_argument("--variable", choices=CHANNEL_CHOICES, default="T")
-    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data_320x96"))
+    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data_320x96"))
     parser.add_argument("--dataset", default=str(ROOT / "data" / "field_reconstruction_dataset_320x96_first20.npz"))
     parser.add_argument("--model-dir", default=str(ROOT / "results" / "unet_overfit_case_20009_e300"))
     parser.add_argument("--output-dir", default=str(ROOT / "results" / "comsol_style_exports"))
@@ -192,7 +195,7 @@ def main() -> None:
     parser.add_argument("--truth-only", action="store_true")
     args = parser.parse_args()
 
-    field_dir = Path(args.field_dir)
+    field_dir = resolve_input_path(args.field_dir)
     out_dir = Path(args.output_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
     data, extent, domain = load_physical_grid(field_dir, args.case_id)

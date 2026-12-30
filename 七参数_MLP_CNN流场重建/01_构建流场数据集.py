@@ -12,6 +12,9 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
 
 import numpy as np
 import pandas as pd
@@ -114,7 +117,7 @@ def main() -> None:
     )
     parser.add_argument(
         "--field-dir",
-        default=str(PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data"),
+        default=str(PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data"),
         help="已有 CFD 全场 npz 目录，文件名形如 case_{case_id}_full.npz",
     )
     parser.add_argument(
@@ -136,7 +139,7 @@ def main() -> None:
     args = parser.parse_args()
 
     labels = pd.read_csv(args.labels)
-    field_dir = Path(args.field_dir)
+    field_dir = resolve_input_path(args.field_dir)
     field_names = parse_field_names(args.field_names)
     case_output_dir = Path(args.case_output_dir) if args.case_output_dir else None
     fields, params, targets, etas, case_ids = [], [], [], [], []

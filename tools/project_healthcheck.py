@@ -9,9 +9,9 @@ import sys
 from urllib.parse import unquote, urlsplit
 
 ROOT = Path(__file__).resolve().parents[1]
-DOCS = ("README.md", "docs/21-运行入口说明.md", "docs/40-论文证据链.md")
+DOCS = ("README.md", "docs/README.md", "docs/2.0_研究方法/2.2_二维计算.md", "docs/2.0_研究方法/2.3_模型训练.md", "docs/2.0_研究方法/2.4_智能优化.md", "docs/2.0_研究方法/2.5_三维验证.md", "docs/3.0_操作教程/3.2_运行方法.md", "docs/4.0_研究成果/4.3_论文图表来源.md", "docs/5.0_长期维护/5.1_代码维护.md", "docs/9.0_历史记录/9.1_目录整理/9.1.7_项目验收_20261230.md", "thesis/README.md", "legacy/README.md", "docs/9.0_历史记录/9.1_目录整理/9.1.8_实物归并验收_20261230.md", "docs/1.0_项目介绍/1.1_研究全过程.md", "experiments/README.md")
 LINK = re.compile(r"\]\((<[^>\r\n]+>|[^)\r\n]+)\)")
-LOCAL_RESULT_DIRS = {"outputs", "归档"}
+LOCAL_RESULT_PREFIXES = (("outputs",), ("legacy", "归档"), ("data", "raw"), ("data", "processed"), ("thesis", "参考文献资料"), ("七参数_MLP_CNN流场重建", "data"), ("七参数_MLP_CNN流场重建", "optimization_results"), ("七参数_MLP_CNN流场重建", "validation_results"))
 
 
 def check_document_links(root: Path, docs: tuple[str, ...], source_only: bool = False):
@@ -38,7 +38,7 @@ def check_document_links(root: Path, docs: tuple[str, ...], source_only: bool = 
                     errors.append(f"{name}:{n}: 链接超出项目目录 {url}")
                     continue
                 relative = target.relative_to(root)
-                if source_only and relative.parts and relative.parts[0] in LOCAL_RESULT_DIRS:
+                if source_only and any(relative.parts[:len(prefix)] == prefix for prefix in LOCAL_RESULT_PREFIXES):
                     deferred += 1
                     continue
                 checked += 1

@@ -13,6 +13,9 @@ import argparse
 import importlib.util
 import json
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
 
 import numpy as np
 import torch
@@ -36,7 +39,7 @@ def load_train_module():
 def main() -> None:
     parser = argparse.ArgumentParser(description="单工况 U-Net 过拟合测试")
     parser.add_argument("--dataset", default=str(ROOT / "data" / "field_reconstruction_dataset_320x96_first20.npz"))
-    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data_320x96"))
+    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data_320x96"))
     parser.add_argument("--case-id", type=int, default=20009)
     parser.add_argument("--output-dir", default=str(ROOT / "results" / "unet_overfit_case_20009"))
     parser.add_argument("--epochs", type=int, default=800)
@@ -77,7 +80,7 @@ def main() -> None:
     norm_targets = (targets - stats["target_mean"]) / stats["target_std"]
     norm_eta = (eta - stats["eta_mean"]) / stats["eta_std"]
 
-    mask = mod.load_domain_mask(Path(args.field_dir), args.case_id, output_hw)[None].astype(np.float32)
+    mask = mod.load_domain_mask(resolve_input_path(args.field_dir), args.case_id, output_hw)[None].astype(np.float32)
     coords = mod.make_coord_channels(output_hw)[None].astype(np.float32)
     spatial = np.concatenate([mask, coords], axis=1)
 
@@ -149,7 +152,7 @@ def main() -> None:
     (out_dir / "metrics.json").write_text(json.dumps(metrics, ensure_ascii=False, indent=2), encoding="utf-8")
     keys = list(history[0].keys())
     np.savetxt(out_dir / "train_history.csv", np.array([[r[k] for k in keys] for r in history]), delimiter=",", header=",".join(keys), comments="")
-    mod.save_physical_field_comparison(out_dir, Path(args.field_dir), args.case_id, true[0], pred[0], field_names)
+    mod.save_physical_field_comparison(out_dir, resolve_input_path(args.field_dir), args.case_id, true[0], pred[0], field_names)
     print(json.dumps(metrics, ensure_ascii=False, indent=2))
 
 
