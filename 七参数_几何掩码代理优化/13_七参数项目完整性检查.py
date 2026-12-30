@@ -153,10 +153,10 @@ EXPECTED_3D_SCRIPTS = [
 ]
 
 LEGACY_PROTECTED_FILES = {
-    "旧六参数标签": PROJECT_ROOT / "consol_cfddata" / "labels.csv",
+    "旧六参数标签": PROJECT_ROOT / "data/raw/consol_cfddata" / "labels.csv",
     "旧CNN最佳权重": PROJECT_ROOT / "ai_cnn_model_results" / "best_model.pth",
     "旧CNN完整权重": PROJECT_ROOT / "ai_cnn_model_results" / "cfd_cnn_model.pth",
-    "旧CFD结果目录": PROJECT_ROOT / "consol_cfddata",
+    "旧CFD结果目录": PROJECT_ROOT / "data/raw/consol_cfddata",
 }
 
 LEGACY_SCRIPTS = [

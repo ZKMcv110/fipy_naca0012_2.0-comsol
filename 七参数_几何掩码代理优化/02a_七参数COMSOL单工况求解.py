@@ -16,7 +16,13 @@ def create_and_solve_thermal_model(args, outdir):
     os.makedirs(outdir, exist_ok=True)
 
     print("[INFO] [Worker] 启动 COMSOL 客户端...")
-    client = mph.start()
+    if getattr(args, 'comsol_2027_root', None):
+        from pathlib import Path
+        sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'tools'))
+        from comsol_2027_runtime import start_verified_client
+        client = start_verified_client(args.comsol_2027_root)
+    else:
+        client = mph.start()
     
     try:
         model = client.create('NACA_Single_Case')
@@ -555,5 +561,6 @@ if __name__ == "__main__":
     parser.add_argument('--outdir', type=str, required=True)
     parser.add_argument('--paper_legend', action='store_true', help='导出论文云图时保留 COMSOL 原生颜色图例。')
     
+    parser.add_argument('--comsol-2027-root', help='Pin this worker to the verified COMSOL 2027 install')
     args = parser.parse_args()
     create_and_solve_thermal_model(args, args.outdir)

@@ -1,0 +1,529 @@
+{
+  "schema": 1,
+  "purpose": "2026-12-30 说明文档分级整理，保留原始正文，仅重写引用路径",
+  "entries": [
+    {
+      "old": "docs/10-项目说明书.md",
+      "new": "docs/1.0_项目介绍/1.2_项目说明.md",
+      "before_sha256": "559077d6b2c4b6c623ebc56ee95db9b8ad86b7b8a76de16a554b6bfb0098aa83",
+      "after_sha256": "eee365c4f5ba082e2d4bb1b7216e926cf7cf2adfdf2227b059f8bf1b3b2862e5",
+      "before_bytes": 36852,
+      "after_bytes": 36921
+    },
+    {
+      "old": "docs/102-项目从头到尾说明.md",
+      "new": "docs/1.0_项目介绍/1.1_研究全过程.md",
+      "before_sha256": "6077ebd73fb15f9cbef1a4abfe4e332a88dff90b7b1b3fd9f7cb1a0b7b1accdd",
+      "after_sha256": "558cf2ec6aafeee01f529794c5251790643c60fe7aeb917e229893447580c100",
+      "before_bytes": 6862,
+      "after_bytes": 7088
+    },
+    {
+      "old": "docs/91-目录说明.md",
+      "new": "docs/1.0_项目介绍/1.3_文件位置.md",
+      "before_sha256": "03b7dd110bde6046e4530fe5b05f9f35846d7a07f9f0fe81efb1cbefb749eba3",
+      "after_sha256": "63579d40555b1727fe178b85e5c0640a563829ffb64f8e07b111e3f42c1a26e4",
+      "before_bytes": 9311,
+      "after_bytes": 9361
+    },
+    {
+      "old": "docs/30-参数定义规范.md",
+      "new": "docs/2.0_研究方法/2.1_七参数结构.md",
+      "before_sha256": "c4976af4450f50abc5aaa8812052c949f0fbfed756980f12a2889e56860089af",
+      "after_sha256": "c4976af4450f50abc5aaa8812052c949f0fbfed756980f12a2889e56860089af",
+      "before_bytes": 5046,
+      "after_bytes": 5046
+    },
+    {
+      "old": "docs/20-环境复现说明.md",
+      "new": "docs/3.0_操作教程/3.1_环境安装.md",
+      "before_sha256": "4d758ca90686f8b1f65bbec0cda6a885931bb5f053d9c89310201fa4bf3fbcc9",
+      "after_sha256": "0342fff01a5427b11ac93bb60a6895de24ec4cfa2aa5d7b59ef0a427b222f139",
+      "before_bytes": 4100,
+      "after_bytes": 4103
+    },
+    {
+      "old": "docs/21-运行入口说明.md",
+      "new": "docs/3.0_操作教程/3.2_运行方法.md",
+      "before_sha256": "badf910cb7c38683f6746b37e9b6275b11ee53d1dd1ef0925585e372c059e0a0",
+      "after_sha256": "583b71c2ed1f072eca52e5db1fcf643eded820498c8e10f8530f278220ab445a",
+      "before_bytes": 9140,
+      "after_bytes": 9274
+    },
+    {
+      "old": "docs/comsol_2027_runtime.md",
+      "new": "docs/3.0_操作教程/3.3_COMSOL2027使用.md",
+      "before_sha256": "ab0ad80d210e6f2e4b920571f21569d64c7ea9a2185814114b5f3fcd9cf62f1c",
+      "after_sha256": "ab0ad80d210e6f2e4b920571f21569d64c7ea9a2185814114b5f3fcd9cf62f1c",
+      "before_bytes": 3411,
+      "after_bytes": 3411
+    },
+    {
+      "old": "docs/二维批处理2027_断点续算.md",
+      "new": "docs/3.0_操作教程/3.4_二维批处理与续算.md",
+      "before_sha256": "46e2157a8e04bb549e363e764cc8f5269303b4f08ff62ea8162f3e21be6be522",
+      "after_sha256": "46e2157a8e04bb549e363e764cc8f5269303b4f08ff62ea8162f3e21be6be522",
+      "before_bytes": 2558,
+      "after_bytes": 2558
+    },
+    {
+      "old": "docs/COMSOL2027_核心数基准与初值复用.md",
+      "new": "docs/3.0_操作教程/3.5_计算提速方法.md",
+      "before_sha256": "42370f3d4f800490cc5a3a17bc1f499fbd881d018b71c432444fb55097bcbd55",
+      "after_sha256": "42370f3d4f800490cc5a3a17bc1f499fbd881d018b71c432444fb55097bcbd55",
+      "before_bytes": 6118,
+      "after_bytes": 6118
+    },
+    {
+      "old": "docs/31-数据说明.md",
+      "new": "docs/4.0_研究成果/4.1_数据说明.md",
+      "before_sha256": "9b508c13c035e08013cda115a535f56b043739a7861ac8d8be786bd47201ee6c",
+      "after_sha256": "9b508c13c035e08013cda115a535f56b043739a7861ac8d8be786bd47201ee6c",
+      "before_bytes": 4274,
+      "after_bytes": 4274
+    },
+    {
+      "old": "docs/41-指标台账.md",
+      "new": "docs/4.0_研究成果/4.2_结果总表.md",
+      "before_sha256": "07620faba46c6e09068a105d486962c380dcd780150f617e24a376809efda00a",
+      "after_sha256": "056b69211ccf59cc7adc414f555f6c6b24fd83cdb7e132c328ac604af5f5d411",
+      "before_bytes": 8084,
+      "after_bytes": 8087
+    },
+    {
+      "old": "docs/40-论文证据链.md",
+      "new": "docs/4.0_研究成果/4.3_论文图表来源.md",
+      "before_sha256": "7d7a17d8e7f33e5a8c8d737e35c104771acdaf5621acfdcb2db7d19ae102c876",
+      "after_sha256": "bb5a7b34fb8ca5d613a6b22dc9c0d93884956623caf5da1cc5015715a412485d",
+      "before_bytes": 8270,
+      "after_bytes": 8282
+    },
+    {
+      "old": "docs/COMSOL2027_src_layout.md",
+      "new": "docs/5.0_长期维护/5.1_代码维护.md",
+      "before_sha256": "11b4cc6fb0c0a049730a197dee0762ab5fb54d404097b0de14a89036d829c3ab",
+      "after_sha256": "9e66062383b8e5765ea38c31cb56b0159401b0501365105c27b1aba6b410fd07",
+      "before_bytes": 3861,
+      "after_bytes": 3879
+    },
+    {
+      "old": "docs/90-AI协作上下文.md",
+      "new": "docs/5.0_长期维护/5.2_任务交接.md",
+      "before_sha256": "ca3d32bf5929728352e66459e4034e0ff9eaa4e73b569bb702c349ea3c274502",
+      "after_sha256": "eaffcd6d434e3e17960d90d76294e76b5dda14876e885dcf0afa81598c4c5856",
+      "before_bytes": 16438,
+      "after_bytes": 16459
+    },
+    {
+      "old": "docs/50-决策记录.md",
+      "new": "docs/5.0_长期维护/5.3_研究决策.md",
+      "before_sha256": "3bc5f5f9b0585e8490e9db529ffc18f5677aa0fdcf7179ab5f33f2ca5d8bd864",
+      "after_sha256": "fd9a896b51aa0b92b0923671f56b56863863acdd72131a1c90e28ba108ce6a35",
+      "before_bytes": 6954,
+      "after_bytes": 6987
+    },
+    {
+      "old": "docs/60-明日汇报讲稿与问答.md",
+      "new": "docs/9.0_历史记录/汇报与交接/9.1_历史汇报讲稿与问答.md",
+      "before_sha256": "67aba45d9cae90c94816d68dcf4f77041d4e773a463e36406cec2ef128e6fe02",
+      "after_sha256": "67aba45d9cae90c94816d68dcf4f77041d4e773a463e36406cec2ef128e6fe02",
+      "before_bytes": 7885,
+      "after_bytes": 7885,
+      "final_path": "docs/9.0_历史记录/9.3_汇报与交接/9.3.1_历史汇报讲稿与问答.md"
+    },
+    {
+      "old": "docs/61-明日汇报一页速记卡.md",
+      "new": "docs/9.0_历史记录/汇报与交接/9.2_历史汇报速记.md",
+      "before_sha256": "c8b7374c079882564d2a9081d1fb19c796fd5bfdea2ce7f22208ab7b821dc95a",
+      "after_sha256": "c8b7374c079882564d2a9081d1fb19c796fd5bfdea2ce7f22208ab7b821dc95a",
+      "before_bytes": 1275,
+      "after_bytes": 1275,
+      "final_path": "docs/9.0_历史记录/9.3_汇报与交接/9.3.2_历史汇报速记.md"
+    },
+    {
+      "old": "docs/项目续聊交接记录_20260917.md",
+      "new": "docs/9.0_历史记录/汇报与交接/9.3_交接记录_20260917.md",
+      "before_sha256": "0cff9657825cb86bedf286ff701e3eb78c69dd4108072ec0800d382c281b2345",
+      "after_sha256": "9e560c0a83081f5416b68b64e685a709f845f05dee8188fea73c85b5a024cc77",
+      "before_bytes": 19472,
+      "after_bytes": 19505,
+      "final_path": "docs/9.0_历史记录/9.3_汇报与交接/9.3.3_交接记录_20260917.md"
+    },
+    {
+      "old": "docs/92-目录当前审查.md",
+      "new": "docs/9.0_历史记录/目录整理/9.1_目录审查.md",
+      "before_sha256": "d27f40671799460d87be55956c8dcd0bb9d3bc19ec8c2f38eeefa0640ce9ccb4",
+      "after_sha256": "d27f40671799460d87be55956c8dcd0bb9d3bc19ec8c2f38eeefa0640ce9ccb4",
+      "before_bytes": 3624,
+      "after_bytes": 3624,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.1_目录审查.md"
+    },
+    {
+      "old": "docs/93-目录整理方案.md",
+      "new": "docs/9.0_历史记录/目录整理/9.2_目录方案.md",
+      "before_sha256": "4e9d4d1b55ed5cc134411870787f39eac79ce729fd3c83d1a57bfbad0ba58b63",
+      "after_sha256": "4e9d4d1b55ed5cc134411870787f39eac79ce729fd3c83d1a57bfbad0ba58b63",
+      "before_bytes": 8964,
+      "after_bytes": 8964,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.2_目录方案.md"
+    },
+    {
+      "old": "docs/94-目录迁移清单.md",
+      "new": "docs/9.0_历史记录/目录整理/9.3_目录迁移清单.md",
+      "before_sha256": "9906fbe3129dc068748610e17db87c4d5f6d75d81f2d34e090d76b85a651292c",
+      "after_sha256": "9906fbe3129dc068748610e17db87c4d5f6d75d81f2d34e090d76b85a651292c",
+      "before_bytes": 9921,
+      "after_bytes": 9921,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.3_目录迁移清单.md"
+    },
+    {
+      "old": "docs/95-目录整理Goal.md",
+      "new": "docs/9.0_历史记录/目录整理/9.4_目录整理目标.md",
+      "before_sha256": "929f856a689258d807c8494d206cb4f116dfeeaad553b3c9e964f038f2dafbd4",
+      "after_sha256": "a011856b77906aaf9e98215a0c9e45183d03ac5f5c61374e33b1f1ce5887dc69",
+      "before_bytes": 7722,
+      "after_bytes": 7767,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.4_目录整理目标.md"
+    },
+    {
+      "old": "docs/96-项目详细核查记录.md",
+      "new": "docs/9.0_历史记录/目录整理/9.5_项目核查_20261213.md",
+      "before_sha256": "6ad500f6bd16eb43c728302b943bb6576ae644b94a109a3020b18a5ec934f32a",
+      "after_sha256": "17c55e5ca0421baa90d53181295ec12afe8e933767e3dfc01600629434371012",
+      "before_bytes": 3065,
+      "after_bytes": 3083,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.5_项目核查_20261213.md"
+    },
+    {
+      "old": "docs/99-目录工程化迁移与验收.md",
+      "new": "docs/9.0_历史记录/目录整理/9.6_目录迁移验收_20261229.md",
+      "before_sha256": "9c4ca76b6b701ffa4cb57f677a2c9052d0b5eae5643ab190f5bab21091f46df1",
+      "after_sha256": "242f0ad28fe27179535b30b97f7b31e27fbcbf84793a0c59a7402ca7e1a5d403",
+      "before_bytes": 8842,
+      "after_bytes": 8898,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.6_目录迁移验收_20261229.md"
+    },
+    {
+      "old": "docs/100-全项目架构终验.md",
+      "new": "docs/9.0_历史记录/目录整理/9.7_项目验收_20261230.md",
+      "before_sha256": "79cfc30576be93df886f4a9940ff8be19b9b193f8438670dd184e0a3568c478f",
+      "after_sha256": "0d1c64b62a32b4f0a9694620ceb3e85219b68647e8b28d8efcc7faf57f1d91af",
+      "before_bytes": 8866,
+      "after_bytes": 8923,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.7_项目验收_20261230.md"
+    },
+    {
+      "old": "docs/101-实物目录归并验收.md",
+      "new": "docs/9.0_历史记录/目录整理/9.8_实物归并验收_20261230.md",
+      "before_sha256": "681c50c0cc03551125d507ae58c05a78c39129d565a38b2eef3c0b0456807aa0",
+      "after_sha256": "8dc29b347570a356ff258325740110bd2032826eca4ca4e02cac8b3f38d6238e",
+      "before_bytes": 7665,
+      "after_bytes": 7677,
+      "final_path": "docs/9.0_历史记录/9.1_目录整理/9.1.8_实物归并验收_20261230.md"
+    },
+    {
+      "old": "docs/97-科研工作流升级计划.md",
+      "new": "docs/9.0_历史记录/工作流升级/9.1_升级计划_20261229.md",
+      "before_sha256": "8ffa4baff1bca476123d6f7af7ade060ee270bb3de274624df8c6b4c2cbc4e4e",
+      "after_sha256": "8ffa4baff1bca476123d6f7af7ade060ee270bb3de274624df8c6b4c2cbc4e4e",
+      "before_bytes": 2692,
+      "after_bytes": 2692,
+      "final_path": "docs/9.0_历史记录/9.2_工作流升级/9.2.1_升级计划_20261229.md"
+    },
+    {
+      "old": "docs/98-科研工作流升级验收.md",
+      "new": "docs/9.0_历史记录/工作流升级/9.2_升级验收_20261229.md",
+      "before_sha256": "15bf89085fd956d0a83a9a452e04d3ec5a27e1cdb61a344c0d5d9c77dcd487eb",
+      "after_sha256": "40bc031de76c3d07508915125e651703a9b95c5e51d2fc7e643aa3d24f3b0267",
+      "before_bytes": 9599,
+      "after_bytes": 9647,
+      "final_path": "docs/9.0_历史记录/9.2_工作流升级/9.2.2_升级验收_20261229.md"
+    },
+    {
+      "old": "README.md",
+      "new": "README.md",
+      "before_sha256": "80f2c9f30fcd59a996f5f3e45210a829fc699d3aa2e18e229f89250b3a542107",
+      "after_sha256": "17a37a352b352484fcd5de13f221b11903ba007ffd76bd266a8fd6139b8a107f",
+      "before_bytes": 8643,
+      "after_bytes": 9136
+    },
+    {
+      "old": "legacy/README.md",
+      "new": "legacy/README.md",
+      "before_sha256": "22d8b44f1f623691d1c3b6244e1d70047c7981bd4c94c465f30379ed664fd5e3",
+      "after_sha256": "15670713241cd19de6aa948fc9029b3803b1d9c531867ec5e5f1b407f6b72008",
+      "before_bytes": 453,
+      "after_bytes": 486
+    },
+    {
+      "old": "tools/check_core_artifacts.py",
+      "new": "tools/check_core_artifacts.py",
+      "before_sha256": "09dd04ed41bc9285ad99bb875a1be85cde008780f03d532a1d92b22e29f65c69",
+      "after_sha256": "4aee075f869308077bf3ce9b0f7e313206ba16f42a996f1c8bc8adad5bb771dd",
+      "before_bytes": 7009,
+      "after_bytes": 7024
+    },
+    {
+      "old": "tools/project_healthcheck.py",
+      "new": "tools/project_healthcheck.py",
+      "before_sha256": "78edf58bccb49b07dadef46c178f09292d511957a8cd48861c249b455358c0c3",
+      "after_sha256": "fa037c2a279b96ad9ff4223f4559eee3047354b728e4e29ee135ddcc16fef6a5",
+      "before_bytes": 3851,
+      "after_bytes": 3967
+    },
+    {
+      "old": "tools/工具脚本/生成指标台账.py",
+      "new": "tools/工具脚本/生成指标台账.py",
+      "before_sha256": "de330dd1d28b8d7665f483efd5ba65a2054fb2c5971e5fbe039356bfd19781ac",
+      "after_sha256": "59d8e0322a7b419abeb8a056d25dde9ca1f60b77ef4f08c29deb8f5f559761be",
+      "before_bytes": 7135,
+      "after_bytes": 7189
+    },
+    {
+      "old": "七参数_MLP_CNN流场重建/16_论文证据链汇总.py",
+      "new": "七参数_MLP_CNN流场重建/16_论文证据链汇总.py",
+      "before_sha256": "cbd3eebc53a21ee07b85a5f6cd3df8adaba10c7eb0e6a364833398a5a5d80112",
+      "after_sha256": "7bd8aee4cf7404a12b9639cc8e40b17879fe265d1d708c133eaccd5f6d15f547",
+      "before_bytes": 11569,
+      "after_bytes": 11600
+    },
+    {
+      "old": "comsol_3d_airfoil_radiator/README_saved_flow_metrics.md",
+      "new": "comsol_3d_airfoil_radiator/README_saved_flow_metrics.md",
+      "before_sha256": "a049424cfda2a392f75cb280b61885af4b2fc8c4935ddddb80a17b92a5c079aa",
+      "after_sha256": "a0c82e581a7ecee9aa828881be4eb25ce29b621d6c4cfad96eb0cf1732c3b632",
+      "before_bytes": 4422,
+      "after_bytes": 4450
+    }
+  ],
+  "post_migration_edits": [
+    {
+      "path": "README.md",
+      "sha256": "c665f78c043f0a0e66ccf9429c5d377e70fa74e533802460baa0599a0d8a0fbf"
+    },
+    {
+      "path": "docs/3.0_操作教程/3.2_运行方法.md",
+      "sha256": "795278709e6b1a4f7382b964bde64feb075cd0894536195c1f1ebe2729f3c078"
+    },
+    {
+      "path": "tools/project_healthcheck.py",
+      "sha256": "25314cd1b21acde548134338a24227bc6f920075fbfb593dadb5f66e710aa29d"
+    },
+    {
+      "path": "docs/4.0_研究成果/4.2_结果总表.md",
+      "sha256": "f756571c213983b55986e3f03c8124a00965fedfe200fc81fea98cef51d9ba85"
+    },
+    {
+      "path": "tools/工具脚本/生成指标台账.py",
+      "sha256": "8df9de48a4415005af9b276afbbbb696c2d9072caaccea8cbe4a89173dd74cb3"
+    }
+  ],
+  "created": [
+    {
+      "path": "docs/README.md",
+      "sha256": "370870c4344e3793b03c2e3e883a6e9335d93f4c605e11860e71daebe7fc9433"
+    },
+    {
+      "path": "docs/2.0_研究方法/2.2_二维计算.md",
+      "sha256": "c6ed304d494cda2f426535de86adb32003658828397db63bb4bb36d37a8961af"
+    },
+    {
+      "path": "docs/2.0_研究方法/2.3_模型训练.md",
+      "sha256": "5d2891d8dd0e9513795ec489e530428c2c455bbb2fa54cbd229ac97d59ece950"
+    },
+    {
+      "path": "docs/2.0_研究方法/2.4_智能优化.md",
+      "sha256": "ede6bf6c41f0f607f6368fec5e969b09e71796e42d0e564c737ead2f75cb4490"
+    },
+    {
+      "path": "docs/2.0_研究方法/2.5_三维验证.md",
+      "sha256": "5a28ccf8b04756152e6431375edf0ed3d9f5794dfd451add9a13b9115681209d"
+    }
+  ],
+  "stage_2_三级历史编号": [
+    {
+      "old": "comsol_3d_airfoil_radiator/README_saved_flow_metrics.md",
+      "new": "comsol_3d_airfoil_radiator/README_saved_flow_metrics.md",
+      "before_sha256": "a0c82e581a7ecee9aa828881be4eb25ce29b621d6c4cfad96eb0cf1732c3b632",
+      "after_sha256": "524770038b274eb81cfdfc60500531b718352e3c71e9af469287294d2c238c05",
+      "before_bytes": 4450,
+      "after_bytes": 4456
+    },
+    {
+      "old": "docs/1.0_项目介绍/1.1_研究全过程.md",
+      "new": "docs/1.0_项目介绍/1.1_研究全过程.md",
+      "before_sha256": "558cf2ec6aafeee01f529794c5251790643c60fe7aeb917e229893447580c100",
+      "after_sha256": "47476feb3e48860f5c1dcad44c27d1838b64be2a44e76b252ccef1ccdb84c6b7",
+      "before_bytes": 7088,
+      "after_bytes": 7100
+    },
+    {
+      "old": "docs/1.0_项目介绍/1.3_文件位置.md",
+      "new": "docs/1.0_项目介绍/1.3_文件位置.md",
+      "before_sha256": "63579d40555b1727fe178b85e5c0640a563829ffb64f8e07b111e3f42c1a26e4",
+      "after_sha256": "8e6956a211c144596ae0331091b3313d683edc7631c916b3ecd2bf195583e801",
+      "before_bytes": 9361,
+      "after_bytes": 9373
+    },
+    {
+      "old": "docs/3.0_操作教程/3.2_运行方法.md",
+      "new": "docs/3.0_操作教程/3.2_运行方法.md",
+      "before_sha256": "795278709e6b1a4f7382b964bde64feb075cd0894536195c1f1ebe2729f3c078",
+      "after_sha256": "ff4b6f79b0822b1b271daad546d3a2e4d3a6055e397827bad1f65b0d371653e5",
+      "before_bytes": 9439,
+      "after_bytes": 9451
+    },
+    {
+      "old": "docs/9.0_历史记录/工作流升级/9.1_升级计划_20261229.md",
+      "new": "docs/9.0_历史记录/9.2_工作流升级/9.2.1_升级计划_20261229.md",
+      "before_sha256": "8ffa4baff1bca476123d6f7af7ade060ee270bb3de274624df8c6b4c2cbc4e4e",
+      "after_sha256": "8ffa4baff1bca476123d6f7af7ade060ee270bb3de274624df8c6b4c2cbc4e4e",
+      "before_bytes": 2692,
+      "after_bytes": 2692
+    },
+    {
+      "old": "docs/9.0_历史记录/工作流升级/9.2_升级验收_20261229.md",
+      "new": "docs/9.0_历史记录/9.2_工作流升级/9.2.2_升级验收_20261229.md",
+      "before_sha256": "40bc031de76c3d07508915125e651703a9b95c5e51d2fc7e643aa3d24f3b0267",
+      "after_sha256": "016431277a1d97a659413acda6b51c89b5c16a78da1f297ebeea081fcebd688a",
+      "before_bytes": 9647,
+      "after_bytes": 9649
+    },
+    {
+      "old": "docs/9.0_历史记录/汇报与交接/9.1_历史汇报讲稿与问答.md",
+      "new": "docs/9.0_历史记录/9.3_汇报与交接/9.3.1_历史汇报讲稿与问答.md",
+      "before_sha256": "67aba45d9cae90c94816d68dcf4f77041d4e773a463e36406cec2ef128e6fe02",
+      "after_sha256": "67aba45d9cae90c94816d68dcf4f77041d4e773a463e36406cec2ef128e6fe02",
+      "before_bytes": 7885,
+      "after_bytes": 7885
+    },
+    {
+      "old": "docs/9.0_历史记录/汇报与交接/9.2_历史汇报速记.md",
+      "new": "docs/9.0_历史记录/9.3_汇报与交接/9.3.2_历史汇报速记.md",
+      "before_sha256": "c8b7374c079882564d2a9081d1fb19c796fd5bfdea2ce7f22208ab7b821dc95a",
+      "after_sha256": "c8b7374c079882564d2a9081d1fb19c796fd5bfdea2ce7f22208ab7b821dc95a",
+      "before_bytes": 1275,
+      "after_bytes": 1275
+    },
+    {
+      "old": "docs/9.0_历史记录/汇报与交接/9.3_交接记录_20260917.md",
+      "new": "docs/9.0_历史记录/9.3_汇报与交接/9.3.3_交接记录_20260917.md",
+      "before_sha256": "9e560c0a83081f5416b68b64e685a709f845f05dee8188fea73c85b5a024cc77",
+      "after_sha256": "9e560c0a83081f5416b68b64e685a709f845f05dee8188fea73c85b5a024cc77",
+      "before_bytes": 19505,
+      "after_bytes": 19505
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.1_目录审查.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.1_目录审查.md",
+      "before_sha256": "d27f40671799460d87be55956c8dcd0bb9d3bc19ec8c2f38eeefa0640ce9ccb4",
+      "after_sha256": "d27f40671799460d87be55956c8dcd0bb9d3bc19ec8c2f38eeefa0640ce9ccb4",
+      "before_bytes": 3624,
+      "after_bytes": 3624
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.2_目录方案.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.2_目录方案.md",
+      "before_sha256": "4e9d4d1b55ed5cc134411870787f39eac79ce729fd3c83d1a57bfbad0ba58b63",
+      "after_sha256": "4e9d4d1b55ed5cc134411870787f39eac79ce729fd3c83d1a57bfbad0ba58b63",
+      "before_bytes": 8964,
+      "after_bytes": 8964
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.3_目录迁移清单.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.3_目录迁移清单.md",
+      "before_sha256": "9906fbe3129dc068748610e17db87c4d5f6d75d81f2d34e090d76b85a651292c",
+      "after_sha256": "9906fbe3129dc068748610e17db87c4d5f6d75d81f2d34e090d76b85a651292c",
+      "before_bytes": 9921,
+      "after_bytes": 9921
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.4_目录整理目标.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.4_目录整理目标.md",
+      "before_sha256": "a011856b77906aaf9e98215a0c9e45183d03ac5f5c61374e33b1f1ce5887dc69",
+      "after_sha256": "a011856b77906aaf9e98215a0c9e45183d03ac5f5c61374e33b1f1ce5887dc69",
+      "before_bytes": 7767,
+      "after_bytes": 7767
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.5_项目核查_20261213.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.5_项目核查_20261213.md",
+      "before_sha256": "17c55e5ca0421baa90d53181295ec12afe8e933767e3dfc01600629434371012",
+      "after_sha256": "17c55e5ca0421baa90d53181295ec12afe8e933767e3dfc01600629434371012",
+      "before_bytes": 3083,
+      "after_bytes": 3083
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.6_目录迁移验收_20261229.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.6_目录迁移验收_20261229.md",
+      "before_sha256": "242f0ad28fe27179535b30b97f7b31e27fbcbf84793a0c59a7402ca7e1a5d403",
+      "after_sha256": "8fc5b1f8c050858989ab5afbaf0662823d43d3bcc6e5a42dc80df9440176ae0d",
+      "before_bytes": 8898,
+      "after_bytes": 8904
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.7_项目验收_20261230.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.7_项目验收_20261230.md",
+      "before_sha256": "0d1c64b62a32b4f0a9694620ceb3e85219b68647e8b28d8efcc7faf57f1d91af",
+      "after_sha256": "af1ddc0cc201bd9614c70ddb8926e09ccd089f3e13ad288deec35dfc4ca176a1",
+      "before_bytes": 8923,
+      "after_bytes": 8925
+    },
+    {
+      "old": "docs/9.0_历史记录/目录整理/9.8_实物归并验收_20261230.md",
+      "new": "docs/9.0_历史记录/9.1_目录整理/9.1.8_实物归并验收_20261230.md",
+      "before_sha256": "8dc29b347570a356ff258325740110bd2032826eca4ca4e02cac8b3f38d6238e",
+      "after_sha256": "8dc29b347570a356ff258325740110bd2032826eca4ca4e02cac8b3f38d6238e",
+      "before_bytes": 7677,
+      "after_bytes": 7677
+    },
+    {
+      "old": "docs/README.md",
+      "new": "docs/README.md",
+      "before_sha256": "370870c4344e3793b03c2e3e883a6e9335d93f4c605e11860e71daebe7fc9433",
+      "after_sha256": "2aa2b65ab214f2bb165c139a7918041dbaf8b29ea575307224be414ae00e7801",
+      "before_bytes": 3185,
+      "after_bytes": 3341
+    },
+    {
+      "old": "legacy/README.md",
+      "new": "legacy/README.md",
+      "before_sha256": "15670713241cd19de6aa948fc9029b3803b1d9c531867ec5e5f1b407f6b72008",
+      "after_sha256": "acf389847f9c2f1c40d2d3a3391ec3a5739bb3e3fe304d7f5668725ec22eb9c6",
+      "before_bytes": 486,
+      "after_bytes": 492
+    },
+    {
+      "old": "README.md",
+      "new": "README.md",
+      "before_sha256": "c665f78c043f0a0e66ccf9429c5d377e70fa74e533802460baa0599a0d8a0fbf",
+      "after_sha256": "476689c6ae0ca17dd44c686bc11af3a95dc1488c033f6e5ada89b1cc53e9d23e",
+      "before_bytes": 9189,
+      "after_bytes": 9249
+    },
+    {
+      "old": "thesis/README.md",
+      "new": "thesis/README.md",
+      "before_sha256": "b41a56398575447d00c5b8a3956a4a98fb843f6296cf2189663cf3fabdb1711c",
+      "after_sha256": "be9b245dd504c74aad1ac8d02fa6a412e1e9e313285cd4805c39b24e25810f78",
+      "before_bytes": 2842,
+      "after_bytes": 2848
+    },
+    {
+      "old": "tools/project_healthcheck.py",
+      "new": "tools/project_healthcheck.py",
+      "before_sha256": "25314cd1b21acde548134338a24227bc6f920075fbfb593dadb5f66e710aa29d",
+      "after_sha256": "d73ffb327da5bae63a9485afa11df28cb0f251f9e8f0cd395cf355af6178b62a",
+      "before_bytes": 4165,
+      "after_bytes": 4177
+    },
+    {
+      "old": "七参数_MLP_CNN流场重建/16_论文证据链汇总.py",
+      "new": "七参数_MLP_CNN流场重建/16_论文证据链汇总.py",
+      "before_sha256": "7bd8aee4cf7404a12b9639cc8e40b17879fe265d1d708c133eaccd5f6d15f547",
+      "after_sha256": "3060d2d72ae0129401c2303d8c395ed354568b56b65224330fb89ef5dc74d481",
+      "before_bytes": 11600,
+      "after_bytes": 11606
+    }
+  ]
+}

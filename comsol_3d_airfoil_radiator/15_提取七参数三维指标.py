@@ -66,7 +66,9 @@ def first_scalar(value: Any) -> float:
 def safe_evaluate(model: Any, expression: str, default: float) -> float:
     try:
         return first_scalar(model.evaluate(expression))
-    except Exception:
+    except Exception as exc:
+        if not globals().get("_LEGACY_REPLAY", False):
+            raise ValueError(f"Missing model quantity {expression}; no implicit fallback") from exc
         return default
 
 
@@ -253,4 +255,11 @@ def main() -> None:
 
 
 if __name__ == "__main__":
+    import sys
+    if "--legacy-replay" not in sys.argv:
+        raise SystemExit("Archive-only definitions. Use 28_batch_postprocess_metrics.py "
+                         "for current hybrid-hotspot results; --legacy-replay explicitly "
+                         "opts in to historical assumptions and report paths.")
+    _LEGACY_REPLAY = True
+    sys.argv.remove("--legacy-replay")
     main()

@@ -9,6 +9,12 @@ import argparse
 import json
 from importlib.machinery import SourceFileLoader
 from pathlib import Path
+import sys
+
+# 旧脚本保持原路径与 ROOT 语义，领域实现由 src 包提供。
+_SOURCE = Path(__file__).resolve().parents[1] / "src"
+if str(_SOURCE) not in sys.path:
+    sys.path.insert(0, str(_SOURCE))
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -18,37 +24,20 @@ import torch
 from common import PARAM_COLS, PARAM_RANGES, PROJECT_ROOT, ROOT, baseline_from_labels, ensure_dir, eta_value, read_csv, write_json
 
 
+from airfoil_cfd.optimization.differential_evolution import immediate_de
+
+
 pred_mod = SourceFileLoader("predict_pi_cbam", str(ROOT / "10_预测_PI_CNN_CBAM性能.py")).load_module()
 load_pi_model = pred_mod.load_pi_model
 predict_with_loaded_model = pred_mod.predict_with_loaded_model
 
 
 def simple_de(bounds: list[tuple[float, float]], objective, pop_size: int, generations: int, seed: int):
-    rng = np.random.default_rng(seed)
-    dim = len(bounds)
-    low = np.asarray([b[0] for b in bounds], dtype=np.float64)
-    high = np.asarray([b[1] for b in bounds], dtype=np.float64)
-    pop = low + rng.random((pop_size, dim)) * (high - low)
-    scores = np.asarray([objective(x) for x in pop], dtype=np.float64)
-    history = []
-    for gen in range(1, generations + 1):
-        for i in range(pop_size):
-            choices = [j for j in range(pop_size) if j != i]
-            a, b, c = pop[rng.choice(choices, 3, replace=False)]
-            mutant = np.clip(a + 0.8 * (b - c), low, high)
-            cross = rng.random(dim) < 0.9
-            if not cross.any():
-                cross[rng.integers(0, dim)] = True
-            trial = np.where(cross, mutant, pop[i])
-            trial_score = objective(trial)
-            if trial_score > scores[i]:
-                pop[i] = trial
-                scores[i] = trial_score
-        best_idx = int(np.argmax(scores))
-        history.append({"generation": gen, "best_eta": float(scores[best_idx])})
-        print(f"[INFO] generation={gen} best_eta={scores[best_idx]:.6f}")
-    best_idx = int(np.argmax(scores))
-    return pop[best_idx], float(scores[best_idx]), history
+    return immediate_de(
+        bounds, objective, pop_size, generations, seed,
+        mutation=0.8, crossover=0.9,
+        report=lambda gen, score: print(f"[INFO] generation={gen} best_eta={score:.6f}"),
+    )
 
 
 def main() -> None:

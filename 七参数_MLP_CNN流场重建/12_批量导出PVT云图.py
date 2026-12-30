@@ -13,6 +13,9 @@ import argparse
 import importlib.util
 import json
 from pathlib import Path
+import sys as _migration_sys
+_migration_sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
+from airfoil_cfd.paths import resolve_input_path
 
 import numpy as np
 
@@ -42,7 +45,7 @@ def parse_variables(value: str) -> list[str]:
 
 
 def export_variable(mod, args, variable: str) -> list[dict[str, str]]:
-    field_dir = Path(args.field_dir)
+    field_dir = resolve_input_path(args.field_dir)
     output_dir = Path(args.output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
 
@@ -96,7 +99,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="批量导出 PVT 三场 COMSOL 风格云图")
     parser.add_argument("--case-id", type=int, default=20009)
     parser.add_argument("--variables", default=",".join(DEFAULT_VARIABLES), help="逗号分隔变量，默认 p,U,T")
-    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "七参数_PDE_PINN尝试" / "field_data_320x96"))
+    parser.add_argument("--field-dir", default=str(PROJECT_ROOT / "legacy/七参数_PDE_PINN尝试" / "field_data_320x96"))
     parser.add_argument("--dataset", default=str(ROOT / "data" / "field_reconstruction_dataset_320x96_first20.npz"))
     parser.add_argument("--model-dir", default=str(ROOT / "results" / "unet_overfit_case_20009_e300"))
     parser.add_argument("--output-dir", default=str(ROOT / "results" / "pvt_comsol_style_exports"))
@@ -115,7 +118,7 @@ def main() -> None:
         "variables": parse_variables(args.variables),
         "truth_only": bool(args.truth_only),
         "dataset": str(Path(args.dataset).resolve()),
-        "field_dir": str(Path(args.field_dir).resolve()),
+        "field_dir": str(resolve_input_path(args.field_dir).resolve()),
         "model_dir": str(Path(args.model_dir).resolve()),
         "outputs": outputs,
     }

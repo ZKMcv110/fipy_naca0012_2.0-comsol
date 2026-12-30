@@ -8,27 +8,40 @@ ROOT = Path(__file__).resolve().parents[1]
 GROUPS = {
     "paper": [
         ("tools/check_core_artifacts.py", "只读核对论文核心文件", ""),
-        ("工具脚本/生成指标台账.py", "写入指标台账", "[--output 新文件.md]"),
+        ("tools/工具脚本/生成指标台账.py", "写入指标台账", "[--output 新文件.md]"),
         ("tools/png_to_svg_batch.py", "批量输出 SVG", "[--input-dir 输入目录] [--output-dir 输出目录] [--force-embed]"),
         ("tools/complete_thesis_figures_tables.py", "生成论文图表", ""),
         ("tools/export_thesis_figure_package.py", "导出图包", ""),
         ("tools/refresh_thesis_data_figures.py", "更新数据图", ""),
     ],
     "model": [
-        ("tools/inspect_comsol_result_groups.py", "查看模型结果组", "模型.mph [--json 输出.json]"),
-        ("工具脚本/gputest.py", "GPU 测试", ""),
-        ("工具脚本/comsol单次执行脚本.py", "旧六参数单次求解，非七参数主线",
+        ("workflows/project.py", "工程统一入口与只读完整性核验", "list|doctor|layout|assets|resolve|cases3d"),
+        ("workflows/comsol.py", "COMSOL 2027 统一科研工作流", "runtime|cases|benchmark --help"),
+        ("tools/comsol_core_benchmark.py", "核心数核验与比较", "plan|compare --help"),
+        ("tools/cfd_case_workflow.py", "2027 二维批处理：指纹与断点核验，默认仅计划", "cases.json [--out 独立目录 --execute]"),
+        ("tools/comsol_2027_runtime.py", "只读核对 COMSOL 2027 目录和版本", "[--root 安装目录] [--probe-mph] [--mcp-port 服务端口]"),
+        ("tools/inspect_comsol_result_groups.py", "查看模型结果组", "模型.mph [--comsol-2027] [--json 输出.json]"),
+        ("tools/工具脚本/gputest.py", "GPU 测试", ""),
+        ("tools/工具脚本/comsol单次执行脚本.py", "旧六参数单次求解，非七参数主线",
          "--Ta 值 --Twa 值 --Tb 值 --Ts 值 --Tt 值 --Tad 值 --outdir 新目录"),
-        ("工具脚本/consol500组参数.py", "旧批量求解，默认 500 组", "[--num-samples 数量]"),
+        ("tools/工具脚本/consol500组参数.py", "旧批量求解，默认 500 组", "[--num-samples 数量]"),
     ],
     "legacy": [
-        ("工具脚本/COMSOL模型探查/" + name, "历史模型探查，先核对脚本内路径", "")
+        ("tools/工具脚本/COMSOL模型探查/" + name, "历史模型探查，先核对脚本内路径", "")
         for name in (
             "analyze_mph_with_java.py", "analyze_plate_fin_model.py", "compare_models.py",
             "detailed_mph_analysis.py", "export_mph_to_java.bat", "extract_mph_xml.py",
             "extract_mph_zip.py", "quick_extract.py",
         )
-    ] + [("工具脚本/remove_empty_folders.ps1", "会删除目录，非日常入口", "")],
+    ] + [
+        ("tools/工具脚本/remove_empty_folders.ps1", "会删除目录，非日常入口", ""),
+        ("legacy/旧六参数流程/模型脚本/CNN_CBAM_GAP_模型定义.py", "旧六参数 CNN 模型定义", ""),
+        ("legacy/旧六参数流程/模型脚本/CNN_CBAM_训练.py", "旧六参数 CNN 训练，会写结果", ""),
+        ("legacy/旧六参数流程/模型脚本/CNN_CBAM_预测.py", "旧六参数 CNN 预测，需要历史权重", "--case-id 算例编号"),
+        ("cnnstep1.py", "兼容旧模型导入", ""),
+        ("cnnstep2.py", "兼容旧训练命令，会写结果", ""),
+        ("cnnstep3.py", "兼容旧预测命令，需要历史权重", "--case-id 算例编号"),
+    ],
 }
 
 

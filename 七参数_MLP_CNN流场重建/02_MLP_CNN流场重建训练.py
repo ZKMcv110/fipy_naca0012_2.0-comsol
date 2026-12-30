@@ -12,6 +12,12 @@ from __future__ import annotations
 import argparse
 import json
 from pathlib import Path
+import sys
+
+# 旧脚本保持原路径与 ROOT 语义，领域实现由 src 包提供。
+_SOURCE = Path(__file__).resolve().parents[1] / "src"
+if str(_SOURCE) not in sys.path:
+    sys.path.insert(0, str(_SOURCE))
 
 import matplotlib.pyplot as plt
 import numpy as np
@@ -63,42 +69,7 @@ class FieldDataset(Dataset):
         }
 
 
-class ParamToFieldNet(nn.Module):
-    def __init__(self, output_hw: tuple[int, int], latent_dim: int = 256):
-        super().__init__()
-        self.output_hw = output_hw
-        self.encoder = nn.Sequential(
-            nn.Linear(7, 128),
-            nn.ReLU(),
-            nn.Linear(128, latent_dim),
-            nn.ReLU(),
-        )
-        self.seed_h, self.seed_w = 5, 8
-        self.to_seed = nn.Linear(latent_dim, 128 * self.seed_h * self.seed_w)
-        self.decoder = nn.Sequential(
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(128, 96, 3, padding=1),
-            nn.ReLU(),
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(96, 64, 3, padding=1),
-            nn.ReLU(),
-            nn.Upsample(scale_factor=2, mode="bilinear", align_corners=False),
-            nn.Conv2d(64, 32, 3, padding=1),
-            nn.ReLU(),
-            nn.Conv2d(32, 4, 3, padding=1),
-        )
-        self.head = nn.Sequential(
-            nn.Linear(latent_dim, 128),
-            nn.ReLU(),
-            nn.Linear(128, 2),
-        )
-
-    def forward(self, params: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-        latent = self.encoder(params)
-        seed = self.to_seed(latent).view(-1, 128, self.seed_h, self.seed_w)
-        field = self.decoder(seed)
-        field = F.interpolate(field, size=self.output_hw, mode="bilinear", align_corners=False)
-        return field, self.head(latent)
+from airfoil_cfd.surrogate.models import ParamToFieldNet
 
 
 def split_indices(count: int, seed: int) -> tuple[np.ndarray, np.ndarray, np.ndarray]:

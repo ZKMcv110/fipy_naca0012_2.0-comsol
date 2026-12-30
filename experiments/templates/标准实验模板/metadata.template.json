@@ -1,0 +1,19 @@
+{
+  "schema_version": 1,
+  "experiment_id": null,
+  "display_name": null,
+  "date_yyyymmdd": null,
+  "created_utc": null,
+  "status": "模板，未计算",
+  "solver_started": false,
+  "purpose": null,
+  "method": null,
+  "software_version": null,
+  "case_configuration": null,
+  "input_sources": [],
+  "source_sha256": null,
+  "template_sha256": null,
+  "actual_results": null,
+  "verification": null,
+  "notes": null
+}

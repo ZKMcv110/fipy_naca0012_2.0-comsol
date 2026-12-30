@@ -36,10 +36,10 @@ def safe_type(node: Any) -> str:
         return ""
 
 
-def collect_result_groups(model_path: Path) -> dict[str, Any]:
+def collect_result_groups(model_path: Path, version: str | None = None) -> dict[str, Any]:
     import mph
 
-    client = mph.start(cores=2)
+    client = mph.start(cores=2, version=version)
     try:
         model = client.load(str(model_path.resolve()))
         java_model = model.java
@@ -77,16 +77,38 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="列出 MPH 模型中的结果图组。")
     parser.add_argument("model", type=Path)
     parser.add_argument("--json", type=Path, default=None, help="可选：保存完整 JSON。")
+    parser.add_argument("--comsol-2027", action="store_true", help="仅使用核对过的 COMSOL 2027 后端")
+    parser.add_argument("--root", type=Path, help="仅配合 --comsol-2027；Multiphysics 绝对路径")
     args = parser.parse_args()
 
-    payload = collect_result_groups(args.model)
+    if args.root and not args.comsol_2027:
+        parser.error("--root 须配合 --comsol-2027")
+    if args.comsol_2027:
+        from comsol_2027_runtime import inspect_install, root_for, project_backend
+        if not args.model.is_file() or args.model.suffix.lower() != ".mph":
+            parser.error("需选择已有的 .mph 模型副本")
+        root = root_for(args.root)
+        runtime = inspect_install(root)
+        with project_backend(runtime) as (version, mode):
+            payload = collect_result_groups(args.model, version)
+        payload["runtime_discovery"] = mode
+        payload["comsol_version"] = runtime["version"]
+        payload["comsol_root"] = str(root)
+    else:
+        payload = collect_result_groups(args.model)
     for group in payload["result_groups"]:
         print(f"{group['tag']}\t{group['type']}\t{group['label']}")
         for feature in group["features"]:
             print(f"  - {feature['tag']}\t{feature['type']}\t{feature['label']}")
     if args.json:
         args.json.parent.mkdir(parents=True, exist_ok=True)
-        args.json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        if args.comsol_2027:
+            if args.json.suffix.lower() != ".json":
+                parser.error("输出必须使用新的 .json 文件名")
+            with args.json.open("x", encoding="utf-8") as stream:
+                json.dump(payload, stream, ensure_ascii=False, indent=2)
+        else:
+            args.json.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
 
 
 if __name__ == "__main__":

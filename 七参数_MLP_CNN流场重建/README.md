@@ -19,7 +19,7 @@
 当前优先读取：
 
 - 标签：`七参数_几何掩码代理优化/samples/labels_7param_1000.csv`
-- 全场数据：`七参数_PDE_PINN尝试/field_data/case_{case_id}_full.npz`
+- 全场数据：`legacy/七参数_PDE_PINN尝试/field_data/case_{case_id}_full.npz`
 
 `case_x_full.npz` 应包含：
 
@@ -42,28 +42,28 @@ python .\七参数_MLP_CNN流场重建\08_UNet高精度流场重建训练.py --e
 构建论文 PVT 三场全量数据集：
 
 ```powershell
-python .\七参数_MLP_CNN流场重建\01_构建流场数据集.py --field-dir ".\七参数_PDE_PINN尝试\field_data_320x96" --output ".\七参数_MLP_CNN流场重建\data\field_reconstruction_dataset_320x96_full_pUt.npz" --field-names p,U,T --case-output-dir ".\七参数_MLP_CNN流场重建\data\standard_case_npz_320x96_full_pUt"
+python .\七参数_MLP_CNN流场重建\01_构建流场数据集.py --field-dir ".\legacy/七参数_PDE_PINN尝试\field_data_320x96" --output ".\七参数_MLP_CNN流场重建\data\field_reconstruction_dataset_320x96_full_pUt.npz" --field-names p,U,T --case-output-dir ".\七参数_MLP_CNN流场重建\data\standard_case_npz_320x96_full_pUt"
 ```
 
 导出 PVT 三场 COMSOL 风格图：
 
 ```powershell
-python .\七参数_MLP_CNN流场重建\12_批量导出PVT云图.py --case-id 20040 --variables p,U,T --dataset ".\七参数_MLP_CNN流场重建\data\field_reconstruction_dataset_320x96_full_pUt.npz" --model-dir ".\七参数_MLP_CNN流场重建\results\unet_pUt_320x96_full_e50" --field-dir ".\七参数_PDE_PINN尝试\field_data_320x96" --output-dir ".\七参数_MLP_CNN流场重建\results\pvt_comsol_style_exports_pUt_full_e50_case20040"
+python .\七参数_MLP_CNN流场重建\12_批量导出PVT云图.py --case-id 20040 --variables p,U,T --dataset ".\七参数_MLP_CNN流场重建\data\field_reconstruction_dataset_320x96_full_pUt.npz" --model-dir ".\七参数_MLP_CNN流场重建\results\unet_pUt_320x96_full_e50" --field-dir ".\legacy/七参数_PDE_PINN尝试\field_data_320x96" --output-dir ".\七参数_MLP_CNN流场重建\results\pvt_comsol_style_exports_pUt_full_e50_case20040"
 ```
 
 高分辨率 COMSOL 规则采样版本：
 
 ```powershell
-.\七参数_PDE_PINN尝试\run_extract_320x96_full.bat
+.\legacy/七参数_PDE_PINN尝试\run_extract_320x96_full.bat
 .\七参数_MLP_CNN流场重建\run_train_unet_320x96_after_export.bat
 ```
 
 说明：
 
-- `run_extract_320x96_full.bat` 会从已有 COMSOL `.mph` 中导出 `320×96` 规则采样场，输出到 `七参数_PDE_PINN尝试/field_data_320x96`。
+- `run_extract_320x96_full.bat` 会从已有 COMSOL `.mph` 中导出 `320×96` 规则采样场，输出到 `legacy/七参数_PDE_PINN尝试/field_data_320x96`。
 - `run_train_unet_320x96_after_export.bat` 会在全量高分辨率场导出完成后构建数据集并训练 U-Net。
 - 已完成前 20 组高分辨率导出和小样本链路验证：
-  - 高分辨率场目录：`七参数_PDE_PINN尝试/field_data_320x96`
+  - 高分辨率场目录：`legacy/七参数_PDE_PINN尝试/field_data_320x96`
   - 小样本数据集：`data/field_reconstruction_dataset_320x96_first20.npz`
   - 小样本训练结果：`results/unet_mask_320x96_first20_e3`
 - 20 组训练只用于验证流程和出图比例，不作为正式模型性能结论。

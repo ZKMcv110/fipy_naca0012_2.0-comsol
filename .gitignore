@@ -134,6 +134,13 @@ consol_cfddata/
 
 # Large COMSOL/CFD data directories
 comsol_3d_airfoil_radiator/*
+# Maintained saved-solution SI metrics; no generated models, logs or results.
+!comsol_3d_airfoil_radiator/28_batch_postprocess_metrics.py
+!comsol_3d_airfoil_radiator/29_batch_postprocess_all.py
+!comsol_3d_airfoil_radiator/30_finalize_reports.py
+!comsol_3d_airfoil_radiator/flow_metrics_si.py
+!comsol_3d_airfoil_radiator/saved_flow_metrics.py
+!comsol_3d_airfoil_radiator/README_saved_flow_metrics.md
 !comsol_3d_airfoil_radiator/
 !comsol_3d_airfoil_radiator/12_真实感翼型柱散热器建模.py
 !comsol_3d_airfoil_radiator/13_七参数真实芯片散热器建模.py
@@ -218,3 +225,26 @@ pi_cnn_nuf_results/
 !七参数_几何掩码代理优化/kfold_results/kfold_metrics.csv
 !七参数_几何掩码代理优化/kfold_results/kfold_summary.json
 !七参数_几何掩码代理优化/kfold_results/kfold_summary.md
+
+# 2026-12-29 新科研数据区：只提交说明和登记。
+/data/raw/*
+!/data/raw/README.md
+/data/processed/*
+!/data/processed/README.md
+
+# 2026-12-29 三维正式包迁移后的精确旧入口兼容，只纳入 Python 脚本，不放开模型和输出。
+!comsol_3d_airfoil_radiator/26_分区热点空气散热器建模.py
+!comsol_3d_airfoil_radiator/27_gmsh_clean_hybrid_step.py
+
+# 新实验保留本机结果，只允许明确阅读说明和元数据进入版本管理。
+/experiments/runs/*
+!/experiments/runs/README.md
+!/experiments/runs/*/
+/experiments/runs/*/*
+!/experiments/runs/*/README.md
+!/experiments/runs/*/metadata.json
+
+# 2026-12-30 已归档论文历史成品、本机中期检查表及旧答辩工程不进入普通 Git；保留迁移清单。
+/thesis/历史资料/*
+!/thesis/历史资料/迁移清单_20261230.json
+!/thesis/历史资料/额外归并清单_20261230.json

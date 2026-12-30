@@ -1,0 +1,23 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "airfoil-cfd"
+version = "0.1.0"
+description = "翼型柱散热器科研工作流及 COMSOL 2027 工具"
+readme = "README.md"
+requires-python = ">=3.10"
+
+[project.scripts]
+airfoil-project = "airfoil_cfd.project.cli:main"
+airfoil-comsol-runtime = "airfoil_cfd.runtime.comsol_2027:main"
+airfoil-cfd2d-cases = "airfoil_cfd.cfd2d.case_workflow:main"
+airfoil-comsol-benchmark = "airfoil_cfd.validation.core_benchmark:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
